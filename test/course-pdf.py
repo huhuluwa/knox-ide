@@ -9,7 +9,9 @@ tmp=tempfile.TemporaryDirectory(prefix='nox-verify-')
 dest=Path(tmp.name)
 with ZipFile(root/f'Knox-{version}-教程.zip') as arc:
     assert arc.testzip() is None
-    assert len(arc.namelist())==len(set(arc.namelist()))==482
+    assert len(arc.namelist())==len(set(arc.namelist()))==484
+    for name in ("LICENSE", "THIRD_PARTY.md"):
+        assert arc.read("课程工坊/"+name)==(P/name).read_bytes()
     flags={i.filename.split('/Strek/upstream/')[1]:(i.external_attr>>16)&0o111 for i in arc.infolist() if '/Strek/upstream/' in i.filename}
     assert len(flags)==147
     arc.extractall(dest)

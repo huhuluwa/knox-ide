@@ -1,4 +1,4 @@
-"""Build on macOS. Work only in our private staging directory."""
+"""Build in a private staging directory. DMG and EXE targets use macOS."""
 import hashlib, json, os, plistlib, re, shutil, subprocess, sys, tarfile, tempfile, uuid, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -164,6 +164,33 @@ def mac():
         run('hdiutil','verify',dmg)
     print(app)
 
+def linux():
+    stage=cache/'linux-stage'
+    if stage.exists(): shutil.rmtree(stage)
+    stage.mkdir()
+    with tarfile.open(fetch('linux-x64.tar.gz')) as package:
+        package.extractall(stage,filter='data')
+    app=stage/'resources/app'
+    customize(app)
+    meta=app/'product.json'
+    write(meta,{**json.loads(meta.read_text()),'linuxDesktopName':'knox.desktop','linuxIconName':'knox'})
+    icon().resize((512,512)).save(app/'resources/linux/code.png')
+    (stage/'codium').rename(stage/'knox')
+    cli=stage/'bin/codium'
+    cli.write_text(cli.read_text().replace('VSCodium',brand).replace('codium','knox'))
+    cli.rename(stage/'bin/knox')
+    with tarfile.open(fetch('strek-linux-x64.tar.xz')) as package:
+        package.extractall(stage/'resources',filter='data')
+    (stage/'resources/strek-x86_64-unknown-linux-gnu').rename(stage/'resources/strek')
+    shutil.copy(project/'LICENSE',stage/'LICENSE-Knox')
+    def public_metadata(entry):
+        entry.uid=entry.gid=0
+        entry.uname=entry.gname=''
+        return entry
+    version=json.loads((project/'extension/package.json').read_text())['version']
+    with tarfile.open(dist/f'Knox-{version}-linux-x64.tar.gz','w:gz',compresslevel=6) as package:
+        package.add(stage,arcname=f'Knox-{version}',filter=public_metadata)
+
 def windows():
     stage=cache/'win-stage'
     if stage.exists(): shutil.rmtree(stage)
@@ -208,4 +235,5 @@ if __name__=='__main__':
         fetch('strek-0.2.4-windows.zip')
     if 'mac' in sys.argv or 'dmg' in sys.argv: mac()
     if 'win' in sys.argv: windows()
-    if len(sys.argv)==1: sys.exit('python3 build/build.py mac | dmg | win')
+    if 'linux' in sys.argv: linux()
+    if len(sys.argv)==1: sys.exit('python3 build/build.py mac | dmg | win | linux')

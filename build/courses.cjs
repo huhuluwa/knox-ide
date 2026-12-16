@@ -17,6 +17,7 @@ async function run(){
   publish(path.join(out,'砺石编程教程.pdf'),full)
   const bundle={'课程工坊/index.html':entry,'课程工坊/砺石编程教程.pdf':full,'课程工坊/教程规范.md':fs.readFileSync(path.join(P,'教程规范.md')),
     '课程工坊/从这里开始.md':'# 砺石课程工坊\n\n完整解压后双击 index.html，或打开合订版 PDF。桌面版的「课程工坊」可以从公开网页创建新课程。\n\n八个分册内含教程网页、独立 PDF、参考源文件和练习素材。两个示例文件夹中的 course.json 可通过桌面版「导入」打开。示例来自本机模型，已校对并运行所附代码。\n\n教学项目只使用离线素材。全套编程判题、进度同步到课堂和课程编辑需要砺石桌面版。\n'}
+  for(const name of ['LICENSE','THIRD_PARTY.md'])bundle['课程工坊/'+name]=fs.readFileSync(path.join(P,name))
   const user=fs.readdirSync(examples).filter(n=>n.endsWith('.json')).sort().map(n=>{
     const c=JSON.parse(fs.readFileSync(path.join(examples,n)));return custom(c,c.id)
   })
