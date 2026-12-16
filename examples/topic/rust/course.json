@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": "user-cda7c48e-5b49-4c4d-9718-1d483a93d9d7",
+  "title": "Rust 所有权与借用",
+  "track": "Rust",
+  "summary": "为什么把字符串交给函数后，有时还能用，有时却编译失败？用四个能运行的小程序学会移动、克隆和借用，最后统计一段英文里每个单词出现的次数。",
+  "project": "做一个命令行词频计数器。把 11 个单词按空白分隔，频次高的排在前面，同频按字母排序。改动输入文本，再检查总词数和排名。",
+  "level": "零基础",
+  "sources": [
+    "https://kaisery.github.io/trpl-zh-cn/ch04-01-what-is-ownership.html",
+    "https://kaisery.github.io/trpl-zh-cn/ch04-02-references-and-borrowing.html"
+  ],
+  "chapters": [
+    {
+      "title": "把一段文字交给新变量",
+      "knowledge": [
+        "fn main 入口",
+        "String 字符串",
+        "所有权移动"
+      ],
+      "why": "程序从 main 开始。String::from(\"hello\") 创建一段文字，let s1 让 s1 拥有它。写下 let s2 = s1 后，同一份文字交给 s2 管理。此时再读 s1，编译器会指出这个值已经移走。",
+      "diagram": [
+        "s1 拥有 hello",
+        "let s2 = s1",
+        "现在由 s2 管理"
+      ],
+      "steps": [
+        "在空文件夹中创建 main.rs，粘贴下面的示例。在这个文件夹打开终端。",
+        "这台 Mac 可以先运行 export PATH=\"$HOME/Documents/Knox/编程工具/rust/bin:$PATH\"。输入 rustc --version 确认能看到版本号。",
+        "运行 rustc --edition=2021 main.rs -o demo，再执行 ./demo，应看到 hello。后续每次替换代码都要重新编译。"
+      ],
+      "example": "fn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1;\n    println!(\"{}\", s2);\n    // println!(\"{}\", s1);\n}",
+      "exercise": "声明 original 并给它一段文字 hello。写 let copied = original，然后打印 copied。试着在 main 最后再打印 original，看看编译器如何提示你。",
+      "check": "只打印 copied 时，输出 copied = hello。加上对 original 的访问会出现 E0382。删掉这次访问后重新编译，程序恢复正常。",
+      "solution": "fn main() {\n    let original = String::from(\"hello\");\n    let copied = original;\n    println!(\"copied = {}\", copied);\n}"
+    },
+    {
+      "title": "传递副本，保留原文",
+      "knowledge": [
+        "函数参数",
+        "clone 深拷贝",
+        "返回值"
+      ],
+      "why": "把 String 直接传给函数，所有权随参数移入函数。函数可以返回这个值，交给调用方的新变量。要在传参后继续使用原文，可以先创建独立副本。字符串很大时，克隆会额外占用内存。",
+      "diagram": [
+        "s3 拥有 world",
+        "传入 s3.clone()",
+        "副本返回给 s4"
+      ],
+      "steps": [
+        "把示例保存为 main.rs，重新编译并运行。观察第一行的 hello 和后面三行的 world。",
+        "把 s3.clone() 改成 s3，重新编译。哪一行继续读了已经移走的值？改回原来的写法再运行。"
+      ],
+      "example": "fn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = give_back(s1);\n    println!(\"s2 = {}\", s2);\n\n    let s3 = String::from(\"world\");\n    let s4 = show_and_return(s3.clone());\n    println!(\"s3 still alive: {}\", s3);\n    println!(\"s4 = {}\", s4);\n}\n\nfn give_back(s: String) -> String { s }\n\nfn show_and_return(s: String) -> String {\n    println!(\"inside function: {}\", s);\n    s\n}",
+      "exercise": "编写 count_chars 函数，按值接收 String，返回字符数。对 hello 的两个独立副本分别计数，最后证明 original 仍可打印。",
+      "check": "前两行都是 count = 5，最后一行是 original still valid: hello。",
+      "solution": "fn main() {\n    let original = String::from(\"hello\");\n    let copy1 = original.clone();\n    let c1 = count_chars(copy1);\n    println!(\"count = {}\", c1);\n\n    let copy2 = original.clone();\n    let c2 = count_chars(copy2);\n    println!(\"count = {}\", c2);\n\n    println!(\"original still valid: {}\", original);\n}\n\nfn count_chars(input: String) -> usize {\n    input.chars().count()\n}"
+    },
+    {
+      "title": "借来看，借来改",
+      "knowledge": [
+        "共享引用 &T",
+        "可变引用 &mut T",
+        "最后一次使用"
+      ],
+      "why": "只读取数据时，可以同时借出多份共享引用。需要修改数据时，可变借用要独占这段数据。示例中 r1 和 r2 在第一行打印后就没有再使用，因此后面可以借出 r3。",
+      "diagram": [
+        "共享读取 hello",
+        "独占追加文字",
+        "得到 hello, world"
+      ],
+      "steps": [
+        "重新编译并运行示例。先看到 hello and hello，再看到 hello, world。",
+        "把第一条 println! 移到 push_str 后面。此时共享引用还要继续使用，编译器会拒绝同时借出可变引用。将打印语句移回原处。"
+      ],
+      "example": "fn main() {\n    let mut s = String::from(\"hello\");\n    let r1 = &s;\n    let r2 = &s;\n    println!(\"{} and {}\", r1, r2);\n\n    let r3 = &mut s;\n    r3.push_str(\", world\");\n    println!(\"{}\", r3);\n}",
+      "exercise": "写一个 append_greeting 函数，用可变引用给 hi 追加感叹号。调用前后都用共享引用打印字符串。",
+      "check": "两行依次为 before: hi 和 after: hi!。",
+      "solution": "fn main() {\n    let mut s = String::from(\"hi\");\n\n    let r1 = &s;\n    println!(\"before: {}\", r1);\n\n    append_greeting(&mut s);\n\n    let r2 = &s;\n    println!(\"after: {}\", r2);\n}\n\nfn append_greeting(s: &mut String) {\n    s.push('!');\n}"
+    },
+    {
+      "title": "用借来的单词做词频表",
+      "knowledge": [
+        "split_whitespace 分词",
+        "HashMap 计数",
+        "借用的有效期"
+      ],
+      "why": "split_whitespace 按空白分割文本。表中的键是原文里的单词切片，无需为每个单词再复制一份字符串。遇见新词先记 0，每读一次加 1。表中还在使用这些切片时，原文必须保持有效。",
+      "diagram": [
+        "11 个单词",
+        "表中有 9 个键",
+        "the 出现 3 次"
+      ],
+      "steps": [
+        "运行示例，记录单词 the 出现的次数。把待查单词换成 fox，输出次数应变为 1。",
+        "把新单词插入文本后再次运行。想一想，怎样把表里所有单词的次数都打印出来？"
+      ],
+      "example": "use std::collections::HashMap;\n\nfn main() {\n    let text = \"the quick brown fox jumps over the lazy dog the end\";\n    let mut counts = HashMap::new();\n    for word in text.split_whitespace() {\n        *counts.entry(word).or_insert(0) += 1;\n    }\n    let target = \"the\";\n    println!(\"{} = {}\", target, counts[target]);\n}",
+      "exercise": "让 build_index 返回借用原文的词频表。在 main 中先打印总数，再将单词按频次降序、同频按字母升序输出。参考解中的 'a 表示单词切片借自传入的文本。",
+      "check": "原文首行是 total words: 11，随后是 the 和次数 3。剩余 8 个不同的词各出现一次。将文本换成 red blue red，核对总数 3、red 两次和 blue 一次。",
+      "solution": "use std::collections::HashMap;\n\nfn main() {\n    let text = \"the quick brown fox jumps over the lazy dog the end\";\n    let index = build_index(text);\n    let total: u32 = index.values().sum();\n    println!(\"total words: {}\", total);\n    let mut pairs: Vec<(&str, u32)> = index.into_iter().collect();\n    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));\n    for (word, count) in &pairs {\n        println!(\"{:<8} {}\", word, count);\n    }\n}\n\nfn build_index<'a>(text: &'a str) -> HashMap<&'a str, u32> {\n    let mut map = HashMap::new();\n    for word in text.split_whitespace() {\n        *map.entry(word).or_insert(0) += 1;\n    }\n    map\n}"
+    }
+  ]
+}

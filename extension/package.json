@@ -1,0 +1,27 @@
+{
+  "name":"knox", "displayName":"砺石 · Knox IDE", "publisher":"knox",
+  "description":"用中文创建项目，审查 AI 改动并随时接管编辑器。",
+  "version":"1.0.3", "engines":{"vscode":"^1.100.0"},
+  "main":"./extension.js","activationEvents":["onStartupFinished","onWebviewPanel:knox.main"],
+  "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"需要信任项目后才能运行任务。"}},
+  "contributes":{
+    "commands":[
+      {"command":"knox.open","title":"砺石：打开工作台","icon":"$(sparkle)"},
+      {"command":"knox.learn","title":"砺石：编程教程","icon":"$(book)"},
+      {"command":"knox.courses","title":"砺石：教程总览与主题制课","icon":"$(library)"},
+      {"command":"knox.vsix","title":"砺石：从 VSIX 安装扩展"},
+      {"command":"knox.bay","title":"砺石：逐风海湾 · JavaScript 选修课","icon":"$(rocket)"},
+      {"command":"knox.attach","title":"砺石：添加选区到任务"},
+      {"command":"knox.connection","title":"砺石：连接 AI"},
+      {"command":"knox.stop","title":"砺石：停止任务"}
+    ],
+    "keybindings":[{"command":"knox.open","key":"ctrl+alt+l","mac":"cmd+alt+l"}],
+    "menus":{"editor/context":[{"command":"knox.attach","when":"editorHasSelection","group":"navigation@9"}]},
+    "configurationDefaults":{
+      "workbench.startupEditor":"none","workbench.tips.enabled":false,"chat.disableAIFeatures":true,
+      "workbench.secondarySideBar.defaultVisibility":"hidden","workbench.editor.enablePreview":false,
+      "window.commandCenter":false,
+      "extensions.ignoreRecommendations":true
+    }
+  }
+}

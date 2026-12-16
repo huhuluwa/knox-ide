@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>跳跃实验室 · Rust</title>
+<style>
+.mini{background:radial-gradient(ellipse at 48% 5%,#1d3655,#0c1c33);color:#dbeaff;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:14px 18px 12px;min-width:0}
+.mini div,.mini label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.mini strong{font-size:clamp(17px,2vw,32px);color:#fff;font-weight:750;letter-spacing:-.04em}
+.mini span,.mini b{color:#b8d4ee;font-size:13px;font-variant-numeric:tabular-nums}
+.mini b{color:#5af3da}
+.mini canvas{display:block;width:100%;max-height:40vh;aspect-ratio:960/306;min-height:58px;height:auto;object-fit:contain}
+.mini input{margin:0;width:100%;height:21px;cursor:pointer;accent-color:#54f1db}
+
+
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#091526,#183255);color:#fff;min-height:100dvh;font:16px/1.6 system-ui;display:grid;place-items:center;padding:20px}
+main{width:min(680px,100%);min-width:0}
+h1{margin:8px 0 20px;letter-spacing:.04em}
+small{letter-spacing:.18em;color:#61dbcb}
+p{color:#c0d4ee;font-size:14px}
+.mini{border:1px solid #ffffff38;border-radius:20px;box-shadow:0 20px 60px #02091966;padding:clamp(15px,4vw,36px)}
+</style></head><body>
+<main><small>RUST　/　海湾实验室</small><h1>跳跃实验室</h1>
+<section class="mini"></section>
+<p>每秒 120 步。前 8 步屈膝，第 9 至 17 步逐渐蹬板。为了慢起快落，游戏把上升和下降的加速度大小分别设为 21 和 47 米/秒²。现实中，同一地点的重力加速度不会因上升或下降而改变。</p><p>实线取自 main.rs 的输出，虚线保留下落加速度 21。拖到 883 毫秒，看看两条线相差多高。</p></main>
+<script>function miniApp(root,id,table,compare){
+  const rows=table.trim().split(/\r?\n/).map(s=>s.trim().split(/\s+/))
+  const game=id==='finalBay',map=game||id==='gates'
+  const blocks=game?rows.slice(3):rows
+  const length=game?Number(rows[0][1]):320
+  const [unit,min,max,initial]={
+    speedometer:['速度 · 米 / 秒',0,rows.length-1,18],
+    combo:['连续收集 · 颗',1,rows.length,11],
+    jumpLab:['时间 · 毫秒',0,rows.length-1,94],
+    gates:['里程 · 米',0,length,126],finalBay:['里程 · 米',0,length,0]
+  }[id]
+  const control=compare?.split('\n').map(Number)
+  root.replaceChildren()
+  function create(type,parent=root){
+    const el=document.createElement(type)
+    parent.append(el);return el
+  }
+  const head=create('div'),value=create('strong',head),note=create('span',head)
+  const canvas=create('canvas'),ctx=canvas.getContext('2d')
+  canvas.width=960;canvas.height=306
+  canvas.setAttribute('aria-hidden','true')
+  const label=create('label'),title=create('span',label),number=create('b',label)
+  title.textContent=unit
+  const slider=create('input')
+  Object.assign(slider,{type:'range',min,max,step:1,value:initial})
+  slider.setAttribute('aria-label',unit)
+  const w=canvas.width,h=canvas.height,blue='#78aeff',aqua='#54f1db',gold='#ffd575',white='#eefbff'
+  const stroke=(tint,width=4)=>{ctx.lineWidth=width;ctx.strokeStyle=tint;ctx.stroke()}
+  function line(x,y,u,v,c,width){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);stroke(c,width)
+  }
+  function dot(x,y,r,c){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+  }
+  function print(x,y,str,color=white){
+    ctx.textAlign='center';ctx.font='bold 28px system-ui';ctx.fillStyle=color;ctx.fillText(str,x,y)
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h)
+    const n=Number(slider.value),row=rows[n-min]
+    number.textContent=id==='jumpLab'?Math.round(n/120*1000):n
+    if(id==='speedometer'){
+      const x=w/2,y=278,r=223,theta=Math.PI*(1+n/max)
+      value.textContent=row[0]+' km/h'
+      note.textContent='每分钟 '+n*60+' 米'
+      for(let j=0;j<=max;j++){
+        const t=Math.PI*(1+j/max),a=Math.cos(t),b=Math.sin(t)
+        line(x+r*a,y+r*b,x+(r-(j%6===0?44:22))*a,y+(r-(j%6===0?44:22))*b,j<=n?(j>24?gold:aqua):'#445876',10)
+        if(j%6===0)print(x+(r+39)*a,y+(r+39)*b+11,String(j))
+      }
+      line(x,y,x+166*Math.cos(theta),y+166*Math.sin(theta),white,9)
+      dot(x,y,21,aqua);dot(x,y,10,'#162c48')
+    }else if(id==='combo'){
+      value.textContent=row[1]+' 分'
+      note.textContent='第 '+n+' 颗　+'+row[0]
+      const dx=884/max
+      rows.forEach(([amount],i)=>{
+        const y=274-Number(amount)*1.21
+        ctx.fillStyle=i===n-1?gold:i<n?aqua:'#334c73'
+        ctx.fillRect(38+i*dx,y,dx-7,274-y)
+      })
+      line(34,32,921,32,'#fff6',2)
+      print(150,80,'单星上限 200')
+    }else if(id==='jumpLab'){
+      const top=Math.max(...rows.map(x=>+x[0]))
+      const x=i=>39+882*i/max,y=i=>269-223*rows[i][0]/top
+      value.textContent=(row[0]/1000).toFixed(3)+' m'
+      note.textContent='对照 '+(control[n]/1000).toFixed(3)+' m'
+      slider.setAttribute('aria-valuetext',number.textContent+' 毫秒，实际 '+value.textContent+'，'+note.textContent)
+      for(let i=0;i<4;i++)line(39,269-i*68,921,269-i*68,'#405777',2)
+      const ref=i=>269-223*control[i]/top
+      ctx.beginPath();ctx.moveTo(x(0),ref(0))
+      for(let i=1;i<=max;i++)ctx.lineTo(x(i),ref(i))
+      ctx.setLineDash([14,9]);stroke('#c9d5f1',5);ctx.setLineDash([])
+      for(let i=1;i<=max;i++)line(x(i-1),y(i-1),x(i),y(i),i>n?'#59779a':+rows[i][0]>=+rows[i-1][0]?aqua:gold,8)
+      line(x(n),ref(n),x(n),269,'#78aeff88',4)
+      if(Math.abs(ref(n)-y(n))>12)dot(x(n),ref(n),10,'#c9d5f1')
+      dot(x(n),y(n),24,'#d9fff533');dot(x(n),y(n),13,white)
+      print(137,48,'实线 47',gold);print(805,41,'虚线 21','#c9d5f1')
+    }else if(map){
+      const x=s=>34+s/length*892
+      const names={bar:'矮栏',wall:'货箱',beam:'长栏',sweep:'移动栏'}
+      const next=blocks.find(o=>o[1]>=n)
+      value.textContent=next?names[next[0]]+' · '+(next[1]-n)+' m':'前方终点'
+      note.textContent=length+' m　'+blocks.length+' 个障碍'
+      for(let j=0;j<3;j++){
+        ctx.fillStyle=j%2?'#234978':'#1b395f';ctx.fillRect(34,42+74*j,892,72)
+      }
+      for(const [a,b] of [[184,196],[411,424],[615,630]])if(b<=length){
+        ctx.fillStyle=aqua;ctx.fillRect(x(a),42,x(b)-x(a),220)
+      }
+      for(const [type,s,lane] of blocks){
+        const y=type==='beam'||type==='sweep'?151:151+lane*25
+        const size=type==='beam'?106:type==='wall'?43:29
+        ctx.fillStyle=({bar:'#ff7647',wall:blue,beam:gold,sweep:'#bb88ff'})[type]
+        ctx.fillRect(x(s)-11,y-size,22,2*size)
+      }
+      line(x(n),16,x(n),286,white,4);dot(x(n),151,14,white)
+      print(60,31,'左');print(60,297,'右')
+    }
+  }
+  slider.oninput=draw
+  draw()
+}
+miniApp(document.querySelector('.mini'),"jumpLab","0\n0\n0\n0\n0\n0\n0\n0\n0\n8\n25\n50\n83\n125\n175\n233\n300\n375\n449\n521\n591\n660\n728\n794\n859\n922\n984\n1045\n1104\n1161\n1217\n1272\n1325\n1377\n1427\n1476\n1523\n1569\n1613\n1656\n1697\n1737\n1776\n1813\n1849\n1883\n1916\n1947\n1977\n2005\n2032\n2057\n2081\n2104\n2125\n2144\n2162\n2179\n2194\n2208\n2220\n2231\n2241\n2249\n2255\n2260\n2264\n2266\n2266\n2265\n2261\n2254\n2243\n2229\n2212\n2192\n2168\n2141\n2111\n2078\n2041\n2001\n1958\n1911\n1861\n1808\n1752\n1692\n1629\n1563\n1494\n1421\n1345\n1266\n1184\n1098\n1009\n917\n821\n723\n621\n515\n407\n295\n180\n62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0","0\n0\n0\n0\n0\n0\n0\n0\n0\n8\n25\n50\n83\n125\n175\n233\n300\n375\n449\n521\n591\n660\n728\n794\n859\n922\n984\n1045\n1104\n1161\n1217\n1272\n1325\n1377\n1427\n1476\n1523\n1569\n1613\n1656\n1697\n1737\n1776\n1813\n1849\n1883\n1916\n1947\n1977\n2005\n2032\n2057\n2081\n2104\n2125\n2144\n2162\n2179\n2194\n2208\n2220\n2231\n2241\n2249\n2255\n2260\n2264\n2266\n2266\n2265\n2263\n2259\n2254\n2247\n2239\n2230\n2219\n2206\n2192\n2177\n2160\n2142\n2122\n2101\n2078\n2054\n2028\n2001\n1972\n1942\n1911\n1878\n1844\n1808\n1771\n1732\n1692\n1650\n1607\n1562\n1516\n1469\n1420\n1369\n1317\n1264\n1209\n1153\n1095\n1036\n976\n914\n850\n785\n719\n651\n581\n510\n438\n364\n289")
+</script></body></html>

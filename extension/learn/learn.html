@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{origin}}; img-src {{origin}}; script-src 'nonce-{{nonce}}';">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>砺石 · 编程教程</title>
+<link rel="stylesheet" href="{{style}}">
+<link rel="stylesheet" href="{{miniStyle}}">
+</head>
+<body>
+<header>
+  <button id="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>工作台</button>
+  <span class="divider"></span><button id="home">编程教程</button>
+  <span id="crumb"></span><span class="spacer"></span>
+  <button id="courses">教程总览</button>
+  <button id="roadmap" hidden>Rust 学习路线</button>
+  <button id="menu" hidden>课程目录</button>
+  <small id="local">进度保存在本机</small>
+</header>
+<main id="landing">
+  <div class="intro"><small>KNOX　 /　 CREATIVE CODING</small>
+    <h1>从第一行代码，到会动的作品</h1>
+    <p>从零开始学一门语言。想做《逐风海湾》，选 Rust，先完成四个小应用，最后亲手设计关卡。</p>
+    <div class="extraTracks"><button data-course="html">HTML · 观星活动卡</button><button data-course="js">JavaScript · 模拟交易室</button><button data-course="speed">Rust 提速</button><button data-course="generate">＋ 主题制课</button></div>
+  </div>
+  <section id="cards" aria-label="选择编程语言"></section>
+  <button id="bay">
+    <img src="{{cover}}" alt="">
+    <span class="bayText"><small>终极项目试玩　 /　 附 JAVASCRIPT 选修</small>
+      <strong>逐风海湾</strong><span>六关海上竞速 · 从风帆港到 750 米决赛</span></span>
+    <span class="bayPlay"><small id="bayCount">0 / 14 课</small><b>进入游戏 →</b></span>
+  </button>
+  <p class="foot">C 和 Python 路线以互动粒子网站收尾。练习、试玩和导出都能离线完成。</p>
+</main>
+<main id="studio" hidden>
+  <aside id="side">
+    <div class="track"><b id="track"></b><small id="count"></small></div>
+    <progress id="progress"></progress>
+    <nav id="lessons" aria-label="课程目录"></nav>
+  </aside>
+  <section id="workspace">
+    <div class="heading">
+      <small id="number"></small><h2 id="title"></h2>
+      <p id="why"></p><p id="goal"></p>
+    </div>
+    <div class="panes">
+      <section class="pane code">
+        <div class="bar"><b id="file"></b><span class="spacer"></span>
+          <button id="assemble" hidden>组装我的代码</button>
+          <button id="reset" title="恢复本课起始代码">重置</button>
+          <button id="solution">参考解法</button>
+        </div>
+        <div id="editor">
+          <pre id="lines" aria-hidden="true"></pre>
+          <pre id="ink" aria-hidden="true"></pre>
+          <textarea id="source" maxlength="24000" aria-label="练习代码" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
+        <div class="bar bottom"><small id="engine"></small><span class="spacer"></span>
+          <button class="primary" id="run" title="Ctrl / ⌘ + Enter">运行并检查</button><button id="stop" hidden>停止</button>
+        </div>
+      </section>
+      <section class="pane output">
+        <div class="bar"><b id="outputTitle">运行结果</b><span class="spacer"></span>
+          <button id="entry" hidden>运行入口</button><button id="rules" hidden>设计规则</button>
+          <button id="walk" hidden>网页拆解</button><button id="pause" hidden>暂停</button><button id="recenter" hidden>复位</button>
+        </div>
+        <div id="mini" class="mini" hidden></div>
+        <div id="view" hidden>
+          <canvas id="canvas" tabindex="0" aria-label="三维画布，可用鼠标拖动、滚轮缩放或方向键旋转"></canvas>
+          <span id="caption"></span><span id="gesture">拖动旋转 · 滚轮缩放</span>
+        </div>
+        <div class="log" tabindex="0" role="status">
+          <div id="concept" hidden>
+            <small>先读例子　/　猜猜结果</small>
+            <h3 id="guess"></h3><pre id="snippet"></pre>
+            <details id="reason"><summary>查看讲解</summary><p id="explain"></p></details>
+          </div>
+          <p id="summary"></p><pre id="report"></pre>
+          <details id="more" hidden><summary>查看输出</summary><pre id="output"></pre></details>
+          <button id="review" hidden>回看例子与讲解</button>
+        </div>
+        <div class="bar bottom"><button id="hint">给我提示</button><button id="tutor" title="只向本机 Strata 发送当前练习">问本地千问</button>
+          <span class="spacer"></span><button id="play" class="primary" hidden>试玩关卡</button><button id="export" class="primary" hidden>导出网站</button>
+        </div>
+      </section>
+    </div>
+    <footer><button id="previous">← 上一课</button><span id="status" role="status"></span><button id="next">下一课 →</button></footer>
+  </section>
+</main>
+<dialog id="dialog">
+  <div class="bar"><strong id="detailTitle"></strong><span class="spacer"></span><button id="close" aria-label="关闭">×</button></div>
+  <div id="detail">
+    <p id="description"></p><pre id="example"></pre>
+    <div id="question" hidden>
+      <label for="ask">你想弄懂什么？</label><textarea id="ask" maxlength="280" rows="3" placeholder="例如，为什么这里要除以 n − 1？"></textarea>
+      <p>只发题目、课程提示、当前代码、最近结果和问题给本机 Strata，按需启动千问 4。请用运行结果核对回答。</p>
+      <div id="reply" role="status"></div>
+    </div>
+  </div>
+  <div class="bar end"><button id="cancel">返回练习</button><button id="confirm" class="primary" hidden></button></div>
+</dialog>
+<script nonce="{{nonce}}" src="{{particles}}"></script>
+<script nonce="{{nonce}}" src="{{mini}}"></script>
+<script nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

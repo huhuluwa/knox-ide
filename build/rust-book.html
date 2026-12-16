@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>从零学 Rust · 砺石</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#f0f5ff;--soft:#b1bfd4;--line:#27364e;--green:#75ebd5;--blue:#96baff;scroll-padding:15px}body{margin:0;font:15px/1.78 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#0c1321}button,select{font:inherit}a,button{color:var(--blue);text-decoration:none}a:hover,button:hover{color:white}button{background:none;border:0;cursor:pointer;padding:0}h1,h2,h3,p,pre{margin:0}p{color:var(--soft)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+header{padding:14px max(22px,calc((100vw - 1280px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);background:#101828}
+header b{letter-spacing:.04em;font-size:16px;display:flex;align-items:center;gap:10px}header b:before{content:"";width:26px;height:26px;border:7px solid var(--green);border-right-color:transparent;border-radius:50%;rotate:-32deg;box-sizing:border-box}header span{color:var(--soft);font-size:13px}header a{font-size:14px;margin-left:22px}
+main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(26px,4vw,68px);max-width:1324px;margin:auto;padding:28px 22px 84px}
+aside{position:sticky;top:20px;max-height:calc(100dvh - 36px);overflow:auto;padding:0 10px 14px 0;scrollbar-width:thin;scrollbar-color:#344662 #0c1321}
+nav{display:grid;gap:3px}nav small{margin:17px 12px 5px;font-weight:620;color:var(--soft);font-size:12px;letter-spacing:.12em}nav a{padding:7px 10px;min-height:38px;border-radius:8px;color:#d6e0ef;font-size:14px;line-height:1.6;display:flex;gap:12px}nav a i{font:12px/1.9 ui-monospace,monospace;color:#899dba}nav a:hover{background:#151f31}nav a[aria-current]{background:#21334e;color:#dce9ff}nav a[aria-current] i{color:var(--green)}select{display:none;max-width:100%;background:#151f31;color:white;border:1px solid #415579;padding:9px;border-radius:10px}
+.hero{position:relative;overflow:hidden;border-radius:18px;margin-bottom:26px;background:#14283d;min-height:207px;isolation:isolate;padding:24px clamp(20px,3vw,34px);display:grid;align-content:center;justify-items:start}
+.hero img{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:68% 46%;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#14283d 37%,#14283de0 47%,#14283d00 78%)}
+.hero h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.025em;line-height:1.4;margin:.18em 0 .34em}
+.hero p{color:#d2e3f7;max-width:52%;font-size:14px}.hero a{display:block;color:var(--green);margin-top:11px;font-size:14px;font-weight:680}
+article{min-width:0}h2{font-size:clamp(25px,3vw,34px);line-height:1.4;margin:6px 0 10px;letter-spacing:-.02em}h3{font-size:17px;margin:0 0 8px}article>p{font-size:16px}
+.tag{color:var(--green);letter-spacing:.12em;font-size:12px;font-weight:720}
+#exercise{padding:16px 19px 18px;background:#152439;border-radius:0 10px 10px 0;border-left:3px solid #79a7ff;margin-top:22px}
+#exercise p{color:var(--ink)}
+pre{font:14px/1.68 ui-monospace,SFMono-Regular,Consolas,monospace;color:#a7ecd9;white-space:pre;overflow:auto;background:#080e19;padding:18px 20px;border-radius:10px;tab-size:4}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:16px;margin-top:22px}.cols>div{min-width:0}
+.cols p{font-size:14px;margin:12px 0 0}
+details{margin-top:15px;border-top:1px solid var(--line);padding:13px 0 0}
+summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600}details>pre,details>p{margin-top:12px}
+.code{background:#080e19;border-radius:10px;margin:17px 0 10px;overflow:hidden;border:1px solid #1f2d43}
+.code div{display:flex;gap:16px;justify-content:space-between;padding:11px 17px;border-bottom:1px solid #213146;color:#b4c5dc;font-size:13px}.code pre{color:#e4ebff}
+#open{display:inline-flex;border-radius:9px;padding:10px 18px;background:#7de9d5;color:#102734;font-weight:720;margin-top:16px;align-items:center}#open:hover{background:#aaefdf}
+#launch{display:flex;align-items:center;flex-wrap:wrap;gap:16px}#sourceLink{font-size:14px;margin-top:16px}
+#how,#parameters{font-size:13px}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;gap:16px;border-top:1px solid var(--line)}footer a{padding:8px 0;font-size:14px;line-height:1.5}footer a:last-child{text-align:right}footer a:only-child{margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:1060px){.cols{grid-template-columns:1fr}main{grid-template-columns:216px minmax(0,1fr)}.hero p{max-width:59%}.hero:before{background:linear-gradient(90deg,#14283d 39%,#14283deb 56%,#14283d22 93%)}}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}aside{position:static;padding:0}nav,header span{display:none}select{display:block;width:100%}body{font-size:14px}.hero{min-height:166px;padding:19px}.hero img{object-position:78% 50%}.hero p{font-size:13px}.hero h1{font-size:23px}article>p{font-size:15px}}
+@media(max-width:535px){main{padding-inline:15px}header{padding-inline:15px}header a{font-size:13px;margin:0}.hero img{object-position:84% 50%}.hero p{max-width:68%}.hero:before{background:linear-gradient(90deg,#14283d 37%,#14283dd8 67%,#14283d30)}.hero h1{font-size:22px}pre{font-size:13px;padding:14px}.hero h1 span{display:block}.hero{padding-block:15px}.hero .tag{font-size:11px}}
+</style>
+<header><b>砺石 <span>KNOX</span></b><div><span>35 课　/　离线读本</span><a href="我的海湾/index.html">试玩终极项目 ↗</a></div></header>
+<main>
+<aside>
+<select aria-label="课程目录" id="pick"></select>
+<nav aria-label="Rust 课程"></nav>
+</aside>
+<section>
+<div class="hero"><img src="bay.jpg" alt="海湾栈道上的滑板信使"><small class="tag">RUST　/　从零开始</small><h1>从第一行代码<span>到逐风海湾</span></h1><p>做四个小应用，画出互动粒子网站，最后设计一条可以亲自滑行的航线。</p><a href="#speedometer">从航速表看起 →</a></div>
+<article>
+<span id="index" class="tag"></span><h2 id="title"></h2>
+<p id="why"></p>
+<div id="launch" hidden><a id="open"></a><a id="sourceLink">查看 main.rs ↗</a></div>
+<div class="cols">
+<div><h3 id="question"></h3><pre id="snippet"></pre><details id="explanation"><summary>先猜结果，再展开讲解</summary><p id="answer"></p></details></div>
+<div id="exercise"><h3>轮到你了</h3><p id="task"></p><p id="parameters"></p><details><summary>给我提示</summary><p id="hint"></p><p id="checkpoint" hidden></p></details></div>
+</div>
+<div class="code"><div><b id="filename"></b><button id="copy">复制练习</button></div><pre id="starter"></pre></div>
+<p id="how"></p>
+<details id="entryBox"><summary>运行入口</summary><pre id="entry"></pre></details>
+<details id="solutionBox"><summary>对照参考解法</summary><pre id="solution"></pre></details>
+<details id="guide"><summary>如何在本机运行</summary>
+<p>打开砺石，进入「编程教程 → Rust」，按上方课号选择同一课。编辑后点「运行并检查」。通过小应用或作品课后可以导出独立网页。这里的读本能离线查看例子和打开成品，实际编译在砺石或本机终端里进行。</p>
+<p>用命令行练习时先装好 Rust 和系统链接工具。把自己读懂的 Rust 程序存为 main.rs，运行 rustc --edition=2021 main.rs。第 32 至 34 课需把「运行入口」追加在代码后。运行编译好的程序时，若本课有参数，在程序名后用空格加上一个参数，再分别试其他值。Windows 下用 .\main.exe，macOS 下用 ./main。</p>
+<p>第 24 至 26 课在砺石里完成网页片段。终极项目由 Rust 输出航线，Three.js 画出海湾。修改 main.rs 后需要重新编译运行。将结果粘贴到游戏里的「选关 → 导入 Rust 航线」，或在砺石点击「试玩关卡」。</p>
+</details>
+<footer><a id="prev"></a><a id="next"></a></footer>
+</article>
+</section>
+</main>
+<script>
+const book=/* 课程数据 */[]
+const $=id=>document.getElementById(id)
+const nav=document.querySelector('nav')
+const pad=i=>String(i+1).padStart(2,'0')
+let active
+book.forEach((l,i)=>{
+  if(!i||l.section!==book[i-1].section){
+    const s=document.createElement('small');s.textContent=l.section;nav.append(s)
+  }
+  const a=document.createElement('a'),num=document.createElement('i')
+  num.textContent=pad(i);a.href='#'+l.id;a.append(num,l.title);nav.append(a)
+  $('pick').add(new Option(pad(i)+'　'+l.title,l.id))
+})
+function show(){
+  const index=Math.max(0,book.findIndex(l=>l.id===location.hash.slice(1)))
+  const l=book[index]
+  active=l
+  document.title=l.title+' · 从零学 Rust'
+  $('index').textContent='第 '+pad(index)+' 课　 /　'+l.section
+  for(const [id,value] of Object.entries({title:l.title,why:l.why,question:l.read[0],snippet:l.read[1],answer:l.read[2],task:l.goal,hint:l.hint,parameters:l.n.length?'分别试试 n = '+l.n.join('、'):'',filename:l.file+'　/　练习',starter:l.starter.trimEnd(),entry:l.entry?.trim(),solution:l.solution.trimEnd()}))$(id).textContent=value||''
+  $('pick').value=l.id
+  $('parameters').hidden=!l.n.length
+  $('checkpoint').textContent=l.checkpoint||''
+  $('checkpoint').hidden=!l.checkpoint
+  $('entryBox').hidden=!l.entry
+  $('launch').hidden=!l.folder
+  if(l.folder){
+    $('open').textContent='打开「'+l.folder+'」 ↗'
+    $('open').href=l.folder+'/index.html'
+    $('sourceLink').href=l.folder+'/main.rs'
+  }
+  $('how').textContent=l.file==='main.rs'?'在砺石的 Rust 第 '+(index+1)+' 课修改并运行。复制练习时会带上完整的运行入口。':'这是网页片段。在砺石的 Rust 第 '+(index+1)+' 课修改后点击「检查并应用」。'
+  $('copy').textContent='复制练习'
+  for(const d of document.querySelectorAll('details'))d.open=false
+  nav.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  const a=nav.querySelectorAll('a')[index]
+  a.setAttribute('aria-current','step')
+  a.scrollIntoView({block:'nearest'})
+  $('prev').hidden=index===0
+  for(const [id,i] of [['prev',index-1],['next',index+1]]){
+    $(id).href='#'+(book[i]?.id||'hello')
+    $(id).textContent=id==='prev'?'← '+(book[i]?.title||''):book[i]?book[i].title+' →':'回到第一课 ↑'
+  }
+  window.scrollTo(0,0)
+}
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(active.starter+(active.entry||''))
+    $('copy').textContent='已复制'
+  }catch{
+    window.getSelection().selectAllChildren($('starter'))
+    $('copy').textContent=active.entry?'已选中练习，另附下方入口':'已选中，请手动复制'
+  }
+}
+$('pick').onchange=()=>{location.hash=$('pick').value}
+window.addEventListener('hashchange',show)
+show()
+</script>
+</html>

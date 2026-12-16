@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "id": "user-86a0e8da-3152-4b72-8371-54f33066ea3b",
+  "title": "用变量管理模拟商店的库存与金额",
+  "track": "JavaScript",
+  "summary": "学会打开浏览器控制台，用 let 声明变量存储商品名称、数量和价格，并计算总金额。",
+  "project": "在控制台里创建一个模拟商店：记录两种商品的库存数量和单价，计算总库存价值，然后模拟一次卖出操作并更新库存和收入。验收标准：运行后能看到商品名、剩余数量、总收入等输出。",
+  "level": "零基础",
+  "sources": [
+    "https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/Variables"
+  ],
+  "chapters": [
+    {
+      "title": "打开控制台并声明第一个变量",
+      "knowledge": [
+        "浏览器控制台（F12 打开的交互命令行）",
+        "变量：存放数据的容器，用 let 关键字创建",
+        "字符串：用引号包裹的文字，如 \"苹果\"",
+        "数字：直接书写的数值，不加引号"
+      ],
+      "why": "在浏览器里打开一个空白页。按 F12 或在 Mac 上按 Option + Command + J 打开 Chrome 控制台。let 声明一个变量，等号右侧的值交给左侧的名字。console.log 会显示当前值。",
+      "diagram": [
+        "打开控制台",
+        "声明变量",
+        "查看输出"
+      ],
+      "steps": [
+        "在自己创建的空白网页上打开浏览器开发者工具的 Console 标签。",
+        "手动输入示例代码，按回车看输出。每次独立练习前刷新空白页，避免重复声明变量。"
+      ],
+      "example": "let shopName = \"小明小店\";\nconsole.log(shopName);",
+      "exercise": "用同样方法声明一个变量 myItem 存储字符串 \"矿泉水\"，另一个变量 myPrice 存储数字 2，然后用 console.log 分别打印它们。",
+      "check": "控制台先后显示“矿泉水”和数字 2。",
+      "solution": "let myItem = \"矿泉水\";\nlet myPrice = 2;\nconsole.log(myItem);\nconsole.log(myPrice);"
+    },
+    {
+      "title": "用变量记录库存数量和单价",
+      "knowledge": [
+        "数字类型可直接参与算术运算",
+        "乘法运算符 * 用于计算总价",
+        "console.log() 在控制台输出信息"
+      ],
+      "why": "假设苹果单价 5 元、库存 10 个。输入 let applePrice = 5; let appleStock = 10; console.log(applePrice * appleStock); 控制台输出 50，这就是苹果的总价值。变量名用驼峰命名如 applePrice，清晰表达含义。",
+      "diagram": [
+        "声明价格与数量变量",
+        "计算单价乘库存",
+        "输出总价值"
+      ],
+      "steps": [
+        "在控制台中输入 let applePrice = 5; let appleStock = 10; 分别存储苹果单价和库存。",
+        "输入 console.log(applePrice * appleStock); 查看输出是否为 50，确认乘法运算正确。"
+      ],
+      "example": "let applePrice = 5;\nlet appleStock = 10;\nconsole.log(\"苹果总价值：\" + applePrice * appleStock + \"元\");",
+      "exercise": "再声明两个变量：bananaPrice 值为 3，bananaStock 值为 20。用 console.log 输出 \"香蕉总价值：X元\"，其中 X 是计算结果。",
+      "check": "控制台应输出：香蕉总价值：60元",
+      "solution": "let bananaPrice = 3;\nlet bananaStock = 20;\nconsole.log(\"香蕉总价值：\" + bananaPrice * bananaStock + \"元\");"
+    },
+    {
+      "title": "模拟卖出商品并更新库存与收入",
+      "knowledge": [
+        "赋值运算符 = 用于修改变量的值",
+        "加法运算可用于累加金额",
+        "用变量追踪多个状态（库存、收入）"
+      ],
+      "why": "已有 appleStock = 10，执行 appleStock = appleStock - 3; 后变量值变为 7。这就像从仓库拿走 3 个苹果。再用 let income = 0; income = income + 5 * 3; 记录卖出 3 个苹果的收入为 15 元。",
+      "diagram": [
+        "读取当前库存数量",
+        "减去已售出数量",
+        "更新库存并累加收入"
+      ],
+      "steps": [
+        "声明 appleStock = 10, bananaStock = 20, applePrice = 5, income = 0。",
+        "模拟卖出 3 个苹果：先更新 appleStock，再累加 income，最后用 console.log 打印剩余库存和总收入。"
+      ],
+      "example": "let appleStock = 10;\nlet applePrice = 5;\nlet income = 0;\nappleStock = appleStock - 3;\nincome = income + applePrice * 3;\nconsole.log(\"苹果剩余：\" + appleStock);\nconsole.log(\"总收入：\" + income + \"元\");",
+      "exercise": "独立初始化两种商品。苹果单价 5、库存 10，卖出 3 个。香蕉单价 3、库存 20，卖出 5 个。求各自的库存和销售总收入。",
+      "check": "依次打印“苹果剩余：7”“香蕉剩余：15”“总收入：30元”。",
+      "solution": "let appleStock = 10;\nlet bananaStock = 20;\nlet applePrice = 5;\nlet bananaPrice = 3;\nlet income = 0;\nappleStock = appleStock - 3;\nbananaStock = bananaStock - 5;\nincome = income + applePrice * 3 + bananaPrice * 5;\nconsole.log(\"苹果剩余：\" + appleStock);\nconsole.log(\"香蕉剩余：\" + bananaStock);\nconsole.log(\"总收入：\" + income + \"元\");"
+    }
+  ]
+}

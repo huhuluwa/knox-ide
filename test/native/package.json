@@ -1,0 +1,1 @@
+{"name":"knox-smoke","publisher":"knox-tests","version":"0.0.1","engines":{"vscode":"^1.100.0"},"main":"./smoke.js","activationEvents":["onStartupFinished"]}

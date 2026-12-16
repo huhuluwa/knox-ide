@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>逐风海湾 · 从零搭起第一条栈道</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<section id="demo">
+  <canvas id="mini" aria-label="分步搭建示例"></canvas>
+  <div class="stage-label" id="miniStatus"></div>
+  <div class="miniKeys"><button data-dir="ArrowLeft" aria-label="向左">←</button><button id="miniReset">重新演示</button><button data-dir="ArrowRight" aria-label="向右">→</button></div>
+</section>
+<main id="manual">
+  <header>
+    <span>WINDWARD BAY　/　从零搭建</span><a href="index.html" id="returnGame">逐风海湾 ↗</a>
+  </header>
+  <article>
+    <h1>从一片海到 75 米小游戏</h1>
+    <p>每一步都可以在旁边直接看到结果。先保留 <code>three.min.js</code>，把 <code>第一条栈道.html</code>、<code>guide.css</code> 和 <code>starter.js</code> 放在同一目录。双击网页验证能玩，再用 IDE 打开脚本。</p>
+    <details id="zero"><summary>从空白文件开始写</summary>
+      <p>在这个目录里新建 <code>我的游戏.html</code>。复制下面的最小页面，再新建 <code>my.js</code>。渲染器会把画面画进 <code>canvas</code>。脚本按顺序加载，先加载 Three.js 才能使用 <code>THREE</code>。</p>
+      <pre id="template"></pre>
+      <p>每次点「下一步」，把当前段代码顺序追加到 <code>my.js</code> 中。已替你把示例函数外层的变量补进第一段，把键盘和计时循环补在最后。中途想看结果，可临时在文件末尾加 <code>renderer.render(scene, camera)</code>，看完删掉再追加下一段。</p>
+    </details>
+    <nav aria-label="六步搭建"></nav>
+    <h2 id="stepTitle"></h2>
+    <p id="explain"></p>
+    <pre id="example"></pre>
+    <p id="challenge"></p>
+    <details><summary>从小样到完整赛道，去哪里看源码</summary>
+      <ul>
+        <li><code>track.js</code> 把直路改成按弧长取点的样条曲线。</li>
+        <li><code>route.js</code> 定义六条航线、障碍和光照，校验 Rust 程序输出的自制关卡。</li>
+        <li><code>rider.js</code> 用多层 Group 把长方体换成信使与悬浮板。</li>
+        <li><code>race.js</code> 每秒模拟 120 小步，避免错过判定点。<code>rules.js</code> 存放选修课的公式。</li>
+        <li><code>sea.js</code> 用着色器绘制波光，再让海豚沿抛物线跃出水面。</li>
+        <li><code>islands.js</code> 把房子和树放在沙滩上。<code>harbor.js</code> 按轴心旋转摩天轮、循环移动列车。</li>
+        <li><code>art.js</code> 把静止零件合批。<code>effects.js</code> 保留滑板经过的位置，连成冲刺尾迹。</li>
+        <li><code>game.js</code> 更新镜头、输入和界面。<code>sound.js</code> 合成短音。</li>
+      </ul>
+      <p>复制整个项目，在 <code>route.js</code> 中把 <code>row(9,0,5)</code> 的第二个数字改成 2，刷新 <code>index.html</code>，选择第六关，观察第一排星星怎样向右移动。再试试改 <code>Rules.hover</code> 的振幅和 <code>ferris</code> 的半径。一次只改一个数。星星总数和奖牌门槛都会自动更新。</p>
+    </details>
+  </article>
+  <footer><button id="before">← 上一步</button><b id="progress"></b><button id="after">下一步 →</button></footer>
+</main>
+<script src="three.min.js"></script>
+<script src="starter.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

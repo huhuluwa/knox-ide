@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{origin}}; script-src 'nonce-{{nonce}}'; frame-src http://127.0.0.1:*; img-src {{origin}} data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{{style}}">
+<title>Knox IDE</title>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 40 40"><g stroke="none">  <rect x="2" y="2" width="36" height="36" rx="8" fill="#0a161d" stroke="#25424a"/>
+  <path d="M10 12 16 9V28L10 31Z" fill="#9bf7df"/><path d="M10 22 16 16V28L10 31Z" fill="#4acfbf"/>
+  <path d="M16 20 25 10H32L23 20Z" fill="#5de5d1"/><path d="M16 20H23L32 30H25Z" fill="#46acda"/>
+  <path d="M16 20 27 25 32 30H25Z" fill="#587bdb"/></g></symbol>
+<symbol id="modelIcon" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8ZM3 8l9 5 9-5m-9 5v9m-5-16 9 5"/></symbol>
+<symbol id="levels" viewBox="0 0 24 24"><path d="M4 19v-3m5 3v-7m5 7V8m5 11V4" stroke-width="2.5"/></symbol>
+<symbol id="studio" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="down" viewBox="0 0 12 12"><path d="m2.6 4.3 3.4 3.4 3.4-3.4"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4V20M4 12H20"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L16 14"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M8 4V8M16 4V8M5 8H19V11A7 7 0 0 1 5 11ZM12 18V22"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M7 6 1 12 7 18M17 6 23 12 17 18M14 4 10 20"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4M11 5 4 12 11 19"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18V21M8 21H16"/></symbol>
+</svg>
+<header>
+<button class="brand" data-act="home" title="Knox IDE 1.0.1 · 砺石 · 返回首页"><svg><use href="#logo"/></svg>Knox IDE <span>砺石</span></button>
+<span class="crumb" id="crumb"></span>
+<button data-act="tools" id="lab" title="项目技能、角色、工作树与 MCP">项目工具</button>
+<button data-act="extensions" id="extensions" title="查找扩展 · 从 VSIX 安装可用命令面板">扩展</button>
+<nav class="modes"><button data-act="solo">SOLO</button><button data-act="ide"><svg><use href="#code"/></svg>IDE</button></nav>
+<button data-act="connect" class="connection"><i></i><span id="channel">连接 AI</span></button>
+</header>
+<main>
+<aside id="history" hidden>
+<div class="row"><strong>最近任务</strong><button data-act="home" title="新任务"><svg><use href="#plus"/></svg></button></div>
+<input id="query" type="search" placeholder="搜索任务" aria-label="搜索任务">
+<div id="tasks"></div>
+<button data-act="clear" class="subtle">清除本项目历史</button>
+</aside>
+<section id="middle">
+<section id="welcome">
+<svg class="wave" viewBox="0 0 760 122" aria-hidden="true">
+<defs><linearGradient id="ridge"><stop stop-color="#4a91ed" stop-opacity="0"/><stop offset=".22" stop-color="#548cd7"/><stop offset=".48" stop-color="#39ccbf"/><stop offset=".69" stop-color="#78f2d2"/><stop offset=".85" stop-color="#29adb9"/><stop offset="1" stop-color="#408fb3" stop-opacity="0"/></linearGradient></defs>
+<g stroke="url(#ridge)" id="mesh"></g></svg>
+<h1>今天想做点什么？</h1>
+<p>描述你的想法，或打开项目继续编写。</p>
+</section>
+<div id="activity" hidden>
+<div class="row tools"><button data-act="toggleHistory" title="切换任务列表"><svg><use href="#clock"/></svg>历史</button><button data-act="attach">＋ 添加文件</button><button data-act="copy">复制摘要</button><button data-act="results">结果</button></div>
+<div id="thread" tabindex="0" aria-label="任务活动"><h2 id="prompt"></h2><div id="meta"></div><details id="receipt" hidden><summary></summary><div></div></details><div id="events"></div><small id="answerSource"></small><p id="answer"></p></div>
+<section id="approval" hidden><b>等待确认</b><pre id="impact"></pre><div class="row"><button data-act="deny">拒绝</button><button class="primary" data-act="approve">仅允许这一次</button></div></section>
+</div>
+<div id="composer">
+<div id="longTask" hidden><span id="longHint"></span> <button data-act="adjust">调整模型</button></div>
+<div id="yolo" role="status" hidden>YOLO 已开启 · 自动批准任务、命令、工具与删改。可读写文件并产生费用。<button data-act="disarm">退出 YOLO</button></div>
+<div id="attachments"></div>
+<textarea id="draft" aria-label="描述任务" placeholder="例如，帮我做一个可以切换深浅色的中文番茄钟…" rows="3" maxlength="50000"></textarea>
+<div id="pendingRequest" hidden>上次后台任务可能仍在计费。<button data-act="cancelPending">检查并停止</button></div>
+<div class="row controls">
+<div class="selectors">
+<button data-act="pickSource" aria-haspopup="dialog"><svg><use href="#plug"/></svg><span id="sourceName">信源</span><svg class="down"><use href="#down"/></svg></button>
+<button data-act="pickModel" class="model" aria-haspopup="dialog"><svg><use href="#modelIcon"/></svg><span id="model">选择模型</span><svg class="down"><use href="#down"/></svg></button>
+<button data-act="pickEffort" aria-haspopup="dialog"><svg><use href="#levels"/></svg><span id="intensity">思考强度</span><svg class="down"><use href="#down"/></svg></button>
+</div>
+<select id="permission" aria-label="操作权限"><option value="read">只读分析</option><option value="edit" selected>允许修改项目</option><option value="auto">自动语法检查</option><option value="yolo">YOLO · 全部批准</option></select>
+<button class="primary" data-act="send" id="send">开始制作 <svg><use href="#arrow"/></svg></button><button id="stop" data-act="stop" hidden>停止</button></div>
+</div>
+<div class="row" id="hints"><button data-act="example" id="example">试试番茄钟示例</button><button data-act="resume" hidden>续接 Codex</button><button data-act="retry" hidden>带摘要继续</button><button data-act="shortcut" id="shortcut" title="切换发送快捷键">Enter 发送 · Shift + Enter 换行</button></div>
+<div id="launch">
+<div class="row actions"><button data-act="new"><svg><use href="#plus"/></svg>新建项目</button><button data-act="open"><svg><use href="#folder"/></svg>打开项目</button><button data-act="learn"><svg><use href="#book"/></svg>编程教程</button><button data-act="courses"><svg><use href="#studio"/></svg>课程工坊</button><button data-act="timeline"><svg><use href="#clock"/></svg>历史任务</button></div>
+<section id="destination" hidden><label>项目名<input id="name" maxlength="70" value="我的项目"></label><button data-act="choose" id="parent">选择保存位置</button><button data-act="create">创建并打开</button></section>
+<div id="currentPath"></div>
+<div id="recent"></div>
+</div>
+</section>
+<section id="results" hidden>
+<nav class="tabs"><button data-tab="preview">预览</button><button data-tab="changes">改动</button><button data-tab="tests">测试</button><button data-act="results" aria-label="收起结果">×</button></nav>
+<section id="preview"><div class="row"><span id="url">尚未启动预览</span><button data-act="preview">刷新</button><button data-act="external">浏览器打开</button></div>
+<p class="empty">项目有 index.html 后，可以在这里运行。</p>
+<iframe title="项目预览" sandbox="allow-scripts allow-same-origin allow-forms" hidden></iframe></section>
+<section id="changes" hidden><div class="row"><strong id="fileCount"></strong><button data-act="undo">撤销本轮</button></div><div id="files"></div></section>
+<section id="tests" hidden></section>
+</section>
+</main>
+<div id="notice" role="status" hidden><span></span><button data-act="dismiss" aria-label="关闭提示">×</button></div>
+<dialog id="settings" aria-labelledby="dialogTitle">
+<div class="row"><button data-act="back" aria-label="返回" hidden><svg><use href="#back"/></svg></button><h2 id="dialogTitle">管理信源</h2><button data-act="close" aria-label="关闭">×</button></div>
+<section id="quickSelect" hidden>
+<p id="quickHint"></p>
+<input id="findModel" type="search" maxlength="200" placeholder="搜索或输入模型 ID" aria-label="搜索或输入模型 ID" spellcheck="false" autocomplete="off">
+<div id="options"></div>
+<div class="row" id="quickTools"><button data-act="manage">管理信源</button><button data-act="reload">刷新模型列表</button><button data-act="adjustSource">详细设置</button></div>
+</section>
+<section id="routes"><p>选择已有信源，或添加一条连接。模型和思考强度可在输入框下方切换。</p>
+<div id="profiles"></div>
+<div class="row addRoutes"><button data-act="gpt">＋ GPT 预设</button><button data-act="addApi">＋ 新增 API</button><button data-act="addLocal">＋ 本地模型</button></div>
+<button data-route="cli"><svg><use href="#code"/></svg><span>使用已安装的工具<small id="found">检测本机工具中…</small></span><svg><use href="#arrow"/></svg></button>
+<button data-route="api"><svg><use href="#plug"/></svg><span>填写 API<small>使用自己的密钥，费用由服务商收取</small></span><svg><use href="#arrow"/></svg></button>
+<button data-route="local"><svg><use href="#screen"/></svg><span>连接本地模型<small>在本机运行的兼容服务，可手填地址</small></span><svg><use href="#arrow"/></svg></button>
+</section>
+<section id="cli" hidden><p>使用工具本身的登录与额度。只有选择后才会运行版本和状态检查。</p><div id="detected"></div><button data-act="scan">重新检测</button><label>模型 ID（可选）<input id="cliModel" placeholder="沿用 CLI 配置"></label></section>
+<section id="codex" hidden>
+<div class="row"><strong>Codex CLI</strong><small id="codexVersion"></small></div>
+<small id="codexPath"></small>
+<label>对话模型<select id="codexModel"></select></label>
+<label id="codexManual" hidden>模型 ID<input id="codexId" maxlength="160" autocomplete="off" placeholder="输入 CLI 后端的模型 ID"></label>
+<label>思考强度<select id="codexEffort"></select></label>
+<p id="codexHint" role="status"></p>
+<small id="codexStatus"></small>
+<div class="row"><button data-act="backCodex">取消</button><button class="primary" data-act="saveCodex" disabled>使用此连接</button></div>
+</section>
+<section id="api" hidden>
+<div id="strata" hidden><strong>千问 4 · 35B-A3B Abliterated</strong>
+<small>Strata Metal · 仅在本机运行，无需云端密钥</small>
+<div class="row"><button data-act="strata" class="primary">启动并使用千问 4</button><button data-act="unload" hidden>关闭本地服务</button></div></div>
+<label>连接名称<input id="provider" placeholder="我的 AI"></label>
+<div id="endpointRows">
+<div class="row split"><label>接口格式<select id="protocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option><option value="messages">Anthropic Messages</option></select></label>
+<label>地址类型<select id="address"><option value="base">基础地址</option><option value="full">完整请求地址</option></select></label></div>
+<label>请求地址<input id="endpoint" spellcheck="false" placeholder="https://…/v1"></label></div><small id="resolved"></small>
+<label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅存入系统凭据存储"></label>
+<label class="web" id="deviceRow" hidden><input type="checkbox" id="device">本机钥匙串 · 只用于 OpenAI 官方接口</label>
+<div id="gptOptions" hidden>
+
+<label class="web"><input type="checkbox" id="persistent">Persistent · 持续推理</label>
+<small id="persistentInfo"></small>
+</div>
+<label id="quickRow">可选模型<select id="quickModel" aria-label="选择对话模型"></select></label>
+<label>模型 ID<div class="row"><input id="modelId" maxlength="200" list="models" placeholder="手动填写或从列表选择"><datalist id="models"></datalist><button data-act="models">拉取列表</button></div></label>
+<div class="row split"><label>思考强度<select id="effort"><option value="auto">模型默认</option><option value="none">关闭 · none</option><option value="minimal">极少 · minimal</option><option value="low">低 · low</option><option value="medium">中 · medium</option><option value="high">高 · high</option><option value="xhigh">极高 · xhigh</option><option value="max">最高 · max</option></select></label>
+<label class="web"><input type="checkbox" id="web">允许联网查资料</label></div>
+<small id="webHint"></small>
+<details><summary>高级设置</summary><div class="row split"><label>最大轮数<input id="rounds" type="number" min="1" max="50" value="12"></label><label>超时（秒）<input id="timeout" type="number" min="5" max="900" value="120"></label><label>输出上限<input id="limit" type="number" min="1" max="65536" placeholder="默认"></label></div></details>
+<div id="apiFooter"><p id="charge">测试会发送短请求，可能产生费用，不上传项目。</p>
+<div class="row"><button data-act="test">测试连接</button><button data-act="sample" title="只发送一条短请求">短测模型</button><button data-act="cancelTest" hidden>停止测试</button><button class="primary" data-act="save">保存并使用</button></div></div>
+</section>
+<div id="feedback" role="status"></div>
+<div class="row" id="existing"><small></small><button data-act="forget">断开并忘记</button></div>
+</dialog>
+<script nonce="{{nonce}}" src="{{choices}}"></script>
+<script nonce="{{nonce}}" src="{{script}}"></script>
+</body></html>

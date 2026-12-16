@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0f1c40"/><stop offset=".65" stop-color="#385e91"/><stop offset="1" stop-color="#f5ae82"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff5d4"/><stop offset=".13" stop-color="#ffefbb"/><stop offset=".3" stop-color="#fedda9" stop-opacity=".34"/><stop offset="1" stop-color="#fad4af" stop-opacity="0"/></radialGradient>
+ <pattern id="dust" width="139" height="105" patternUnits="userSpaceOnUse"><path fill="#fff" d="M8 21h1v1H8zM98 2h2v2h-2zM42 43h2v2h-2zM127 65h1v1h-1zM26 92h1v1h-1zM55 78h1v1h-1zM91 54h2v2h-2z"/></pattern>
+ <g id="star"><circle fill="url(#glow)" r="29"/><path d="M-14 0l12 2 2 12 2-12 12-2-12-2-2-12-2 12Z" fill="#fff"/></g>
+</defs>
+<rect width="720" height="370" fill="url(#sky)"/>
+<rect width="720" height="302" fill="url(#dust)"/>
+<path d="M100 315Q260 120 708-20" fill="none" stroke="#ca97d2" stroke-opacity=".07" stroke-width="95"/>
+<path d="M194 82L431 68 336 232Z" fill="none" stroke="#fff2c4" stroke-dasharray="5 6" opacity=".7"/>
+<use href="#star" x="194" y="82"/><use href="#star" x="431" y="68"/><use href="#star" x="336" y="232"/>
+<g fill="#ffefcb" font-size="18" font-family="sans-serif"><text x="112" y="84">天津四</text><text x="453" y="70">织女星</text><text x="363" y="239">牛郎星</text></g>
+<path fill="#1e3658" d="M0 278L84 289 125 276 230 307 540 312 648 249 720 246V370H0Z"/>
+<path fill="#182742" d="M0 331L65 292 161 305 245 335 428 340 510 296 566 270 645 282 720 224V370H0Z"/>
+<path fill="#56779f" d="M0 308H530L445 336 322 353 280 370H65L198 333Z"/>
+<path fill="#fbddba" d="M570 274l9-64h24l10 64zM576 200h30v9h-30z"/>
+<path fill="#d06850" d="M572 199l19-14 19 14zM575 238h32l2 13h-36z"/>
+<path d="M590 204L720 178V229Z" fill="#ffd89d" opacity=".19"/>
+<circle cx="591" cy="204" r="37" fill="url(#glow)"/>
+<path stroke="#ffc5a0" stroke-opacity=".78" d="M148 313h74m60 14h111m-185 14h73m34-22h66m-165 35h33m164-39h42"/>
+</svg>

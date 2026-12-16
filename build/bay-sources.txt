@@ -1,0 +1,2 @@
+three 0.180.0 https://registry.npmjs.org/three/-/three-0.180.0.tgz sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w== ad66d724565ee29a2467277fa84daa5ed0211d6b8d446e9ef29f6bae0cd14144
+@esbuild/darwin-arm64 0.25.10 https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.25.10.tgz sha512-JC74bdXcQEpW9KkV326WpZZjLguSZ3DfS8wrrvPMHgQOIEIG/sPXEN/V8IssoJhbefLRcRqw6RQH2NnpdprtMA== dd339e37292a711b2eba546fb1df36dd9f846a849ac3edfd3ac5271b5022f323

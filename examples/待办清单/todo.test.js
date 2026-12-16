@@ -1,0 +1,5 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { completed } = require('./todo.js')
+test('空清单没有已完成事项', () => assert.equal(completed([]), 0))
+test('只统计已完成事项', () => assert.equal(completed([{done:true},{done:false}]), 1))

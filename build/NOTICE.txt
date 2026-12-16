@@ -1,0 +1,8 @@
+Knox IDE 1.0.3 · 砺石
+Code-OSS via VSCodium 1.143.17232 (MIT). Copyright Microsoft Corporation and VSCodium contributors.
+See LICENSE.txt and ThirdPartyNotices.txt in this folder. Original sources: https://github.com/VSCodium/vscodium and https://github.com/microsoft/vscode
+Simplified Chinese translations: MS-CEINTL.vscode-language-pack-zh-hans 1.148.0, Copyright (c) Microsoft Corporation. All rights reserved. MIT, see LICENSE.txt. https://github.com/microsoft/vscode-loc
+No affiliation with or endorsement from Microsoft or VSCodium.
+Three.js r180, MIT. Copyright 2010-2025 three.js authors. See extensions/knox/learn/bay/three.LICENSE.txt.
+Public document reader and course recovery use htmlparser2 10.0.0, jsonrepair 3.13.1 and dependencies. See extensions/knox/vendor/html.LICENSE.
+Strek v0.2.4 is the unmodified independent application by Strek contributors (MIT). Copyright (c) 2026 Strek contributors. Source and license are in extensions/knox/learn/studio/strek/upstream. Inter font license is in apps/gpui/assets/fonts/inter/OFL.txt there. https://github.com/HelgeSverre/strek/releases/tag/v0.2.4

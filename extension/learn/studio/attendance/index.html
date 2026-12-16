@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'">
+  <title>海岸观星夜 · 我的活动卡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><span>夜航社　/　FIELD NOTES</span><a href="#signup">制作活动卡 ↘</a></header>
+<main>
+  <article>
+    <p class="tag">01　夏夜观测计划</p>
+    <h1>海岸观星夜</h1>
+    <p>在海风里认识夏季大三角，用一张手绘星图记录今晚的方向。</p>
+    <figure>
+      <img src="stars.svg" alt="织女星、天津四和牛郎星连成三角形，下面是海岸和灯塔">
+      <figcaption>夏季大三角 · 方位示意</figcaption>
+    </figure>
+    <section aria-labelledby="agenda">
+      <h2 id="agenda">行程与准备</h2>
+      <ol>
+        <li><time datetime="19:30">19:30</time>　灯塔旁集合，领取星图</li>
+        <li><time datetime="20:00">20:00</time>　辨认三颗亮星，标出银河</li>
+        <li><time datetime="20:40">20:40</time>　交换手绘星图，合影留念</li>
+      </ol>
+      <details><summary>需要带什么？</summary><p>准备一支铅笔和一块写字板。这里是练习页面，活动为虚构。</p></details>
+    </section>
+  </article>
+  <section id="signup" aria-labelledby="action">
+    <p class="tag">02　你的观星记录</p>
+    <h2 id="action">制作活动卡</h2>
+    <form>
+      <label for="nickname">昵称</label>
+      <input id="nickname" name="nickname" placeholder="例如，小羽" maxlength="20" required pattern=".*\S.*">
+      <label for="date">计划日期</label>
+      <input id="date" type="date" name="date" required>
+      <label for="count">同行人数（含你）</label>
+      <input id="count" type="number" name="count" min="1" max="6" value="1" required>
+      <fieldset>
+        <legend>最想认识哪颗星？</legend>
+        <label><input name="star" type="radio" value="织女星" checked>织女星</label>
+        <label><input name="star" type="radio" value="天津四">天津四</label>
+        <label><input name="star" type="radio" value="牛郎星">牛郎星</label>
+      </fieldset>
+      <button type="submit">预览活动卡　→</button>
+    </form>
+    <small>仅在本页预览。不会提交资料或创建真实预约。</small>
+    <output id="ticket" aria-live="polite"></output>
+    <button type="button" id="print" hidden>打印或存为 PDF</button>
+  </section>
+</main>
+<footer>砺石编程教程　/　HTML 与 CSS</footer>
+<script src="card.js"></script>
+</body></html>

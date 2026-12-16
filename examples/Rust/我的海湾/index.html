@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#128aca">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: 'self';">
+<title>逐风海湾 · Windward Bay</title>
+<link rel="stylesheet" href="bay.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body data-mode="home">
+<svg class="icons" width="0" height="0" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5V19M17 5V19"/></symbol>
+  <symbol id="i-wing" viewBox="0 0 48 44"><path fill="currentColor" stroke="none" d="M44 4L17 10Q11 12 10 18L32 14Q42 12 44 4M35 17L10 21Q5 22 4 28L23 25Q33 24 35 17M25 28L6 31Q9 38 16 37Q22 36 25 28"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 4q7 8 0 16"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5 1-1.5 2M12 17h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path stroke="#ff9205" stroke-width="1.6" fill="#ffe443" d="M12 1.7l3.2 6.4 7 1-5.1 5.2 1.2 7-6.3-3.2-6.3 3.2 1.2-7-5.1-5.2 7-1z"/><path stroke="#fffadc" d="M11 8l1-2m-6 5 2-.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8m-2-14v7h7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 1 3 14h8l-2 9 12-14h-8z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 16l9-8 9 8" stroke-width="4"/></symbol>
+</svg>
+<main id="screen">
+  <canvas id="ocean" tabindex="0" aria-label="逐风海湾游戏画面。左右方向键转向，空格跳跃，Shift 冲刺，P 暂停。"></canvas>
+  <canvas id="wind" aria-hidden="true"></canvas><div id="shade"></div>
+  <div id="loading" role="status"><svg><use href="#i-wing"/></svg><b>海风就绪中…</b><span id="unavailable"></span></div>
+  <div id="controls">
+    <button id="sound" class="circle" aria-label="打开声音" title="打开声音"><svg><use href="#i-muted"/></svg></button>
+    <button id="expand" class="circle" aria-label="切换全屏" title="切换全屏"><svg><use href="#i-expand"/></svg></button>
+    <button id="help" class="circle" aria-label="玩法说明" title="玩法说明"><svg><use href="#i-help"/></svg></button>
+    <button id="pause" class="circle" aria-label="暂停游戏" title="暂停游戏 · P"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <section id="title">
+    <div class="kicker"><svg><use href="#i-wing"/></svg>WINDWARD BAY</div>
+    <h1>逐风<span>海湾</span></h1>
+    <button class="ribbon" id="current" aria-label="切换关卡"><b id="courseName"></b><i></i><span data-length></span><i></i><svg><use href="#i-star"/></svg><span>× <span data-total></span></span><span>⌄</span></button>
+    <div class="actions">
+      <button class="main" id="start"><svg><use href="#i-play"/></svg>开始滑行 <span class="chev">»</span></button>
+      <button id="study" class="course"><svg><use href="#i-code"/></svg>JavaScript 选修课</button>
+    </div>
+    <div id="best" hidden></div>
+  </section>
+  <div id="returnBar"><button id="exit" hidden><svg><use href="#i-back"/></svg> 编程教程</button>
+    <button id="levels"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>选关 <span id="wins"></span></button></div>
+  <div id="keys">
+    <span><kbd>←</kbd><kbd>→</kbd> 转向</span><span><kbd>空格</kbd> 轻按小跳 · 按住高跳</span><span><kbd>Shift</kbd> 冲刺</span>
+  </div>
+  <div id="touchHint">按住左右键转向　轻触跳跃和冲刺</div>
+  <div id="record" class="race">
+    <strong id="timer">00:00.00</strong><div><svg><use href="#i-star"/></svg><b id="stars">0</b><small> / <span data-total></span></small><i></i><span id="score">0</span> 分</div>
+  </div>
+  <div id="distance" class="race">
+    <div><b id="zone"></b><span><b id="meters">0</b> / <span data-length></span></span></div>
+    <progress id="bar" aria-label="赛道进度" value="0" max="750"></progress>
+  </div>
+  <div id="hints" class="race"><span id="streak"></span><span id="notify"></span></div>
+  <div id="gauge" class="race">
+    <div><b id="velocity">0</b><small>KM/H</small></div>
+    <div class="meter"><svg><use href="#i-flash"/></svg><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="power">集满 5 星可冲刺</span>
+  </div>
+  <div id="tip" class="race"></div>
+  <div id="cue" class="race" aria-live="polite"></div>
+  <div id="touch" class="race">
+    <button data-key="ArrowLeft" aria-label="向左"><svg><use href="#i-up"/></svg></button>
+    <button data-key="ArrowRight" aria-label="向右"><svg><use href="#i-up"/></svg></button>
+    <button data-key="ShiftLeft" aria-label="冲刺"><svg><use href="#i-flash"/></svg></button>
+    <button data-key="Space" aria-label="跳跃"><svg><use href="#i-up"/></svg></button>
+  </div>
+  <div id="countdown"></div><div id="brief"></div>
+  <div id="aria" role="status" class="sr"></div>
+  <section id="paused" class="box">
+    <small>TIME OUT</small><h2>滑行暂停</h2>
+    <p id="pauseText"></p>
+    <button id="resume" class="main"><svg><use href="#i-play"/></svg>继续滑行</button>
+    <div class="pair"><button id="restart"><svg><use href="#i-retry"/></svg>重新开始</button><button data-map>选关</button><button id="home">回到首页</button></div>
+  </section>
+  <section id="failed" class="box" aria-labelledby="failedTitle">
+    <small id="crashInfo"></small><h2 id="failedTitle">撞上了<span id="hitWhat"></span>！</h2>
+    <p id="hitHint"></p>
+    <div class="crashPath"><i id="crashPin"></i></div>
+    <button id="retry" class="main"><svg><use href="#i-retry"/></svg>重试本关 <kbd>R</kbd></button>
+    <div class="pair"><button data-map>选择关卡</button><button id="quit">回到首页</button></div>
+  </section>
+  <section id="results" class="box">
+    <small id="finishInfo"></small><h2><span id="medal"></span><span id="finishName"></span></h2>
+    <p class="result-score"><b id="points"></b> 分<span id="newRecord">新纪录</span></p>
+    <dl>
+      <div><dt>用时</dt><dd id="elapsed"></dd></div>
+      <div><dt>收集</dt><dd id="collected"></dd></div>
+      <div><dt>最长连击</dt><dd id="chain"></dd></div>
+    </dl>
+    <p id="goal"></p>
+    <button id="nextCourse" class="main">下一关 →</button>
+    <div class="pair"><button id="again">再滑一次</button><button data-map>选关</button><button id="learn">拆解游戏</button><button id="back">首页</button></div>
+  </section>
+  <dialog id="atlas" aria-labelledby="atlasTitle">
+    <button id="closeMap" aria-label="关闭选关"><svg><use href="#i-x"/></svg></button>
+    <small>WINDWARD BAY　/　航线图</small><h2 id="atlasTitle">选择关卡</h2>
+    <div id="stages"></div>
+    <p>任一关都可直接挑战。选择航线确认起点，再点「开始滑行」。</p>
+    <details id="workshop">
+      <summary>导入 Rust 航线</summary>
+      <label for="courseText">粘贴终极项目的输出，从 BAY 开始。载入不同航线只会重置「我的海湾」的记录。</label>
+      <textarea id="courseText" spellcheck="false" maxlength="1800" rows="8" placeholder="BAY 320 18 3"></textarea>
+      <div><button id="importCourse">载入并选中</button><button id="originalCourse" hidden>填入导出时的航线</button></div>
+      <output id="importNote" role="status"></output>
+    </details>
+  </dialog>
+  <dialog id="guide">
+    <button id="closeHelp" aria-label="关闭说明"><svg><use href="#i-x"/></svg></button>
+    <small>FIELD GUIDE</small><h2>海湾飞行指南</h2>
+    <p>跟着信使岚挑战六条航线。滑板自动前进，跟着星星寻找安全路线。撞上任何障碍都会结束本次挑战。</p>
+    <ul>
+      <li><b>转向</b>按住 ← → 或 A D，松开后停止横移。触屏用下方左右键。</li>
+      <li><b>跳跃</b>按空格、↑ 或 W，轻按小跳，按住高跳。蓝色跳台会自动带你飞过断桥。</li>
+      <li><b>避障</b>矮栏可绕可跳，长栏必须跳，紫色移动栏可跳。蓝色高货箱只能从旁边绕过。</li>
+      <li><b>冲刺</b>穿环自动提速。集满 5 颗星可按 Shift 或点闪电键。冲刺中撞到障碍也会失败。</li>
+      <li><b>奖牌</b>完赛得铜翼，收集四成星星得银翼。限时内收集七成得金翼。选关时可以查看每关的目标。</li>
+    </ul>
+    <p>按 P 或 Esc 暂停，按 R 重开。比赛结束后可以选学 JavaScript，看看这个世界是怎样搭起来的。</p>
+    <button id="gotIt" class="main">知道了</button>
+  </dialog>
+  <div id="lessonTag" hidden><small>THREE.JS</small><b id="lessonView"></b></div>
+  <div id="experiment">
+    <label for="dial"><b id="dialLabel"></b><span id="dialValue"></span></label>
+    <input type="range" id="dial" step="1">
+    <span id="telemetry"></span>
+  </div>
+</main>
+<aside id="lab" aria-label="JavaScript 选修课" hidden>
+  <header>
+    <button id="leave"><svg><use href="#i-back"/></svg>游戏首页</button>
+    <span></span><small id="units">0 / 14</small>
+    <button id="copyProject" hidden>导出项目</button>
+    <a id="readGuide" href="搭建指南.html" target="_blank" rel="noopener">搭建指南 ↗</a>
+  </header>
+  <div id="lessonBody">
+    <div id="chapterLabel">JAVASCRIPT　/　THREE.JS</div>
+    <label for="chapters" class="sr">选择章节</label>
+    <select id="chapters"></select>
+    <progress id="done" aria-label="选修进度" value="0" max="14"></progress>
+    <details id="basics"><summary>第一次写 JavaScript</summary>
+      <p>例如 <code>const twice = x =&gt; 2 * x</code> 定义了一个函数。调用 <code>twice(3)</code> 时，x 变成 3，结果是 6。下方编辑框只需要写箭头右边的运算。</p>
+      <p>加、减、乘、除用 <code>+ - * /</code>，余数用 <code>%</code>。幂运算用 <code>**</code>。数学函数要写成 <code>Math.sin(t)</code>。请用英文标点。这里不会执行整段脚本。</p>
+      <p>蓝色标签表示原游戏效果。点「运行并检查」后，画面会改用你写的公式，预览只显示合理范围内的结果。可以对比「原版」与「我的公式」。</p>
+    </details>
+    <p id="why"></p><p id="task"></p>
+    <section id="edit">
+      <label for="formula" id="line"></label>
+      <textarea id="formula" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="180"></textarea>
+      <div class="editRow"><button id="resetExpr">重置</button><button id="hint">提示</button><button id="answer">参考</button><button id="check" title="⌘ / Ctrl + Enter"><svg><use href="#i-play"/></svg>运行并检查</button></div>
+    </section>
+    <div id="helper" hidden><p id="hintText"></p><pre id="reference"></pre></div>
+    <p id="feedback" role="status"></p>
+    <div id="compare" hidden><button id="original">原版</button><button id="mine">我的公式</button></div>
+    <details id="cases" hidden><summary>逐组对照</summary><ol id="rows"></ol></details>
+    <details id="askTutor" hidden>
+      <summary>问本地千问</summary>
+      <p>通过本机 Strata 发送题目、提示、当前表达式和问题。回答只供参考，请用判题结果核对。</p>
+      <textarea id="question" maxlength="280" rows="2" placeholder="例如，为什么要除以总长度？" aria-label="向本地千问提问"></textarea>
+      <button id="sendTutor">发送给本机</button>
+      <p id="answerTutor" role="status"></p>
+    </details>
+    <p id="tryIt"></p>
+    <details id="where"><summary id="sourceTitle">对照源码</summary><pre id="usage"></pre></details>
+    <p id="graduate" hidden>14 课全部通过。打开搭建指南，从空白网页开始，做一座属于你的小游戏。</p>
+    <div id="exportStatus" role="status"></div>
+  </div>
+  <footer><button id="prev">← 上一课</button><button id="next">下一课 →</button></footer>
+</aside>
+<script src="three.min.js"></script>
+<script src="rules.js"></script>
+<script src="route.js"></script>
+<script src="challenge.js"></script>
+<script src="race.js"></script>
+<script src="art.js"></script>
+<script src="track.js"></script>
+<script src="sea.js"></script>
+<script src="islands.js"></script>
+<script src="harbor.js"></script>
+<script src="rider.js"></script>
+<script src="effects.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+<script src="formula.js"></script>
+<script src="chapters.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

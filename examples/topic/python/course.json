@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": "user-0866d54f-dc4d-4071-acb6-a27785a96a7a",
+  "title": "Python 记账本",
+  "track": "Python",
+  "summary": "从打印一笔午餐花费开始，逐步学会用列表装下多笔支出，按分类求和，再把练习数据保存在自己的电脑上。只需 Python 3，不用安装第三方包。",
+  "project": "写一个命令行记账本。在终端选择餐饮或交通，按分输入金额。程序用 CSV 文件保存每笔记录，退出重开仍能分组统计。全程使用模拟数据。",
+  "level": "零基础",
+  "sources": [
+    "https://docs.python.org/zh-cn/3/tutorial/inputoutput.html",
+    "https://docs.python.org/zh-cn/3/library/csv.html"
+  ],
+  "chapters": [
+    {
+      "title": "把一份午饭记成一行",
+      "knowledge": [
+        "变量",
+        "字符串",
+        "整数与格式化输出"
+      ],
+      "why": "用等号给数据命名。带引号的“午餐”是一段文字，2550 是整数。先用分记录金额，汇总时可以直接加整数。打印时除以 100 换成元，.2f 指定小数点后显示两位。",
+      "diagram": [
+        "午餐 2550 分",
+        "除以 100",
+        "午餐 25.50 元"
+      ],
+      "steps": [
+        "在新建的空练习文件夹里打开终端。输入 python3 --version，确认版本为 3.9 或更新。Windows 可以用 py -3 代替 python3。",
+        "新建 main.py，粘贴示例并保存。输入 python3 main.py。后面每次换代码，先保存再运行。",
+        "把 2550 改成 800。观察输出是 8.00 元，小数位仍然保留。"
+      ],
+      "example": "item = \"午餐\"\nfen = 2550\nprint(f\"{item} {fen / 100:.2f} 元\")",
+      "exercise": "给地铁票增加“交通”这个分类，价格设为 500 分。在同一行依次打印分类、项目和金额。",
+      "check": "程序输出“交通 · 地铁 5.00 元”。把价格换成 105 分，应显示 1.05 元。",
+      "solution": "category = \"交通\"\nitem = \"地铁\"\nfen = 500\nprint(f\"{category} · {item} {fen / 100:.2f} 元\")"
+    },
+    {
+      "title": "把三笔支出加起来",
+      "knowledge": [
+        "列表与元组",
+        "for 循环",
+        "if 条件判断"
+      ],
+      "why": "方括号装下一组记录。每对圆括号把分类和金额绑在一起。for 每次取一笔，分别交给 category 和 fen。if 决定这笔是否加入合计。缩进表示哪些语句属于循环或判断。",
+      "diagram": [
+        "2550、500、3800",
+        "只选两笔餐饮",
+        "餐饮 63.50 元"
+      ],
+      "steps": [
+        "在 main.py 中运行示例。先手算两笔餐饮，确认程序给出的合计是 63.50 元。",
+        "把判断里的“餐饮”改成“交通”，同时改掉打印时的标签。再运行，结果应该是 5.00 元。"
+      ],
+      "example": "rows = [(\"餐饮\", 2550), (\"交通\", 500), (\"餐饮\", 3800)]\ntotal = 0\nfor category, fen in rows:\n    if category == \"餐饮\":\n        total += fen\nprint(f\"餐饮 {total / 100:.2f} 元\")",
+      "exercise": "去掉分类限制，计算三笔支出的总金额。想一想，把打印语句放在循环内部会出现几行？",
+      "check": "程序只打印一行“总支出 68.50 元”。把第一行换成 rows = []，应打印 0.00 元。",
+      "solution": "rows = [(\"餐饮\", 2550), (\"交通\", 500), (\"餐饮\", 3800)]\ntotal = 0\nfor category, fen in rows:\n    total += fen\nprint(f\"总支出 {total / 100:.2f} 元\")"
+    },
+    {
+      "title": "关掉程序，记录还在",
+      "knowledge": [
+        "CSV 数据行",
+        "追加与读取",
+        "文本转整数"
+      ],
+      "why": "CSV 用行和列保存数据。open 的 a 模式在末尾追加，r 模式从头读取。with 结束时文件会自动关闭。读取的每一列都是文字，所以金额要用 int 还原成整数才能相加。",
+      "diagram": [
+        "再记一笔 500 分",
+        "追加到交通.csv",
+        "两次共 10.00 元"
+      ],
+      "steps": [
+        "在空练习目录运行示例。程序创建练习.csv，写入一笔记录。打开文件，看看两列分别是什么。",
+        "再运行一次，原来的记录还在，当前共 2 笔。想从头试验时，新建另一个空文件夹。"
+      ],
+      "example": "import csv\n\nwith open(\"练习.csv\", \"a\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerow([\"餐饮\", 800])\nwith open(\"练习.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:\n    rows = list(csv.reader(f))\nprint(f\"当前共 {len(rows)} 笔\")",
+      "exercise": "改用独立文件交通.csv。每次运行先追加一笔 500 分的车费，再把所有车费读回来求和。",
+      "check": "从空目录开始，第一次显示 5.00 元，第二次显示 10.00 元。两次共写入两行。",
+      "solution": "import csv\n\nwith open(\"交通.csv\", \"a\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerow([\"交通\", 500])\ntotal = 0\nwith open(\"交通.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:\n    for category, fen in csv.reader(f):\n        total += int(fen)\nprint(f\"交通 {total / 100:.2f} 元\")"
+    },
+    {
+      "title": "做一个能反复打开的记账本",
+      "knowledge": [
+        "input 输入",
+        "字典分组",
+        "追加后回到文件开头"
+      ],
+      "why": "字典让每个分类拥有自己的合计。input 读到的是文字，写入前先检查分类和金额。a+ 允许追加和读取，seek(0) 把读取位置移回开头，这样刚写入的和以前的记录都能统计。",
+      "diagram": [
+        "餐饮 800 和 2500",
+        "按分类累加",
+        "餐饮 33.00 元"
+      ],
+      "steps": [
+        "先运行示例。字典中的两个合计从 0 开始，每一笔只加到自己的分类里。",
+        "在空目录里用参考解替换 main.py。每次运行可添加一笔。分类留空直接回车，只查看记录。"
+      ],
+      "example": "rows = [(\"餐饮\", 800), (\"交通\", 500), (\"餐饮\", 2500)]\ntotals = {\"餐饮\": 0, \"交通\": 0}\nfor category, fen in rows:\n    totals[category] += fen\nfor category, fen in totals.items():\n    print(f\"{category} {fen / 100:.2f} 元\")",
+      "exercise": "把输入、保存和分组接起来。只接收餐饮或交通，金额为 1 到 8 位正整数分。用程序自己的账本.csv，输入不合规时保持原账目不变。",
+      "check": "分两次记入餐饮 800 分和 2500 分。再次打开并留空，应见餐饮 33.00 元、交通 0.00 元。输入负数后合计保持不变。",
+      "solution": "import csv\n\ntotals = {\"餐饮\": 0, \"交通\": 0}\ncategory = input(\"餐饮或交通，留空查看 > \").strip()\nwith open(\"账本.csv\", \"a+\", encoding=\"utf-8\", newline=\"\") as f:\n    if category:\n        raw = input(\"金额，单位为分 > \").strip()\n        valid = raw.isascii() and raw.isdecimal() and len(raw) <= 8\n        if category in totals and valid and int(raw) > 0:\n            csv.writer(f).writerow([category, int(raw)])\n        else:\n            print(\"输入有误，本次未记入\")\n    f.seek(0)\n    for kind, fen in csv.reader(f):\n        totals[kind] += int(fen)\nfor kind, fen in totals.items():\n    print(f\"{kind} {fen / 100:.2f} 元\")"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+extension/learn/studio/strek/upstream/** -text linguist-vendored
+extension/vendor/** -text linguist-vendored
+extension/learn/bay/three*.js -text linguist-vendored
+*.cmd -text

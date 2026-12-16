@@ -1,0 +1,34 @@
+@page{size:A4;margin:15mm 16mm 18mm;@bottom-left{content:"KNOX    /    砺石编程教程";font:8pt "PingFang SC","Microsoft YaHei",sans-serif;color:#546785}@bottom-right{content:counter(page) "      /      " counter(pages);font:8pt system-ui;color:#546785}}
+.book{font:10.5pt/1.58 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#152640;--bk:#3958ac;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:white}
+.book *{box-sizing:border-box}.book section{break-before:page}.book section:first-child{break-before:auto}.book a{color:inherit;text-decoration:none}.book .bk-head{font-size:9pt;letter-spacing:.03em;display:flex;justify-content:space-between;gap:12px;color:#48618e;border-bottom:1.3pt solid #c6d2e7;padding-bottom:9pt;margin-bottom:15pt}
+.book h1,.book h2,.book h3{color:#13294d;font-weight:700;break-after:avoid;line-height:1.3;letter-spacing:-.016em;margin:0}
+.book h1{font-size:20pt;margin:8pt 0 10pt}.book h2{font-size:15pt;margin:20pt 0 8pt}.book h3{font-size:11pt;margin:13pt 0 5pt;color:#2f4880}
+.book p,.book ol{margin:7pt 0;orphans:2;widows:2}.book ol{padding-left:18pt}.book li{padding-left:3pt;margin:2pt 0}.book li::marker{color:var(--bk);font-weight:700}.book .bk-chips{display:flex;align-items:center;gap:5pt;flex-wrap:wrap;margin:7pt 0 10pt;font-size:9pt}.book .bk-chips span{background:#ecf0fc;color:#2c4a86;padding:2.5pt 6pt;border-radius:4pt}.book em{font:600 19pt ui-monospace,Menlo,monospace;color:#5674c3;margin-right:12pt}
+.book .flow{display:flex;align-items:center;justify-content:space-around;gap:5pt;margin:10pt 0;padding:11pt 9pt;border:1px solid #c3d6e5;background:#f6faff;border-radius:7pt;break-inside:avoid}
+.book .flow div{flex:1;display:flex;align-items:center;justify-content:center;gap:6pt;text-align:center;font-size:9.4pt;line-height:1.38;color:#1c3f67;font-weight:550}.book .flow svg{color:#385da8;flex:none;width:15pt;height:15pt}.book .flow i{font-style:normal;color:#499aa2}
+.book pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;padding:8pt 11pt;background:#f3f5fb;border-left:2.5pt solid #7794d5;border-radius:0 5pt 5pt 0;margin:5pt 0 8pt;orphans:3;widows:3}
+.book pre,.book pre code{color:#1b2f57;font:9.1pt/1.4 Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}.book pre.answer{background:#eff8f6;border-color:#449d96}
+.book .bk-problem,.book .bk-target{padding:9pt 11pt;color:#233f60;border:1px solid #d5dfee;border-radius:6pt;margin:10pt 0;break-inside:avoid}.book .bk-problem b,.book .bk-target b{color:#3559a0}
+.book .bk-note{border-top:1pt solid #d7e2ec;margin-top:18pt;padding-top:12pt;font-size:9pt;color:#556685}
+.book .bk-tag{color:#3a58a7;font-size:9.5pt;letter-spacing:.06em}.book .bk-front{position:relative;border-radius:12pt;margin:18pt 0 24pt;padding:35pt 22pt;background:#101831;color:white;overflow:hidden;isolation:isolate}.book .bk-front h1{font-size:30pt;color:white;margin-top:14pt}.book .bk-front .bk-tag{color:#9ce4d7}.book .bk-front .art{position:absolute;width:67%;right:-16%;top:0;height:100%;z-index:-1}
+.book .bk-row{display:flex;align-items:center;gap:12pt;border-top:1pt solid #d4dcea;padding:10.5pt 0}.book .bk-row em{font-size:12pt}.book .bk-row b{flex:1;font-size:12pt}.book .bk-row span{font-size:9pt;color:#526287}.book .bk-row strong{min-width:54pt;text-align:right;color:#354f8d}
+.book .bk-splash{display:flex;align-items:center;gap:20pt;padding:15pt 0}.book .bk-splash>div{flex:1}.book .bk-splash .art{width:34%;border-radius:8pt}
+.book .bk-index{display:grid;grid-template-columns:1fr 1fr;gap:0 16pt}.book .bk-index a{display:flex;align-items:baseline;padding:7.4pt 0;border-bottom:1px solid #dfe6f3;break-inside:avoid}.book .bk-index b{color:#5269b4;font-family:Menlo,monospace;margin-right:10pt;font-size:9pt}.book .bk-index.bk-long a{padding:4.5pt 0;font-size:9pt}
+.book .refs a{color:#3559a0;font-size:9pt;display:block}
+.book .bk-index:not(.bk-long):has(a:nth-child(22)) a{padding:5.8pt 0}
+.book .bk-small,.book .bk-tight{font-size:10pt;line-height:1.45}.book :is(.bk-small,.bk-tight) pre,.book :is(.bk-small,.bk-tight) pre code{font-size:8.6pt;line-height:1.32}.book :is(.bk-small,.bk-tight) h3{margin:8pt 0 3pt}.book :is(.bk-small,.bk-tight) .flow{padding:7pt 5pt;margin:7pt 0}.book :is(.bk-small,.bk-tight) .bk-problem{margin:6pt 0;padding:6pt}
+.book .bk-tight .bk-head{margin-bottom:8pt;padding-bottom:6pt}.book .bk-tight h1{font-size:16pt;margin:6pt 0}.book .bk-tight pre,.book .bk-tight pre code{font-size:8pt;line-height:1.25}.book .bk-tight pre{padding:6pt 8pt;margin:3pt 0}.book .bk-tight ol,.book .bk-tight p{margin:3pt 0}
+@media print{html,body{padding:0!important;margin:0!important;background:white!important;height:auto!important;overflow:visible!important}body>*:not(#printRoot,.book){display:none!important}#printRoot{display:block!important}}
+.book .diagram{margin:-4pt 0 8pt;background:#f6f9ff;border:1px solid #d2deeb;border-radius:7pt;break-inside:avoid}.book .plot{width:100%;height:82pt;display:block}.book .bk-small .plot{height:67pt}.book .bk-tight .plot{height:53pt}
+
+.book .bk-art-link,.book .bk-ref a,.book .strek-sheet p a{color:#2a5ea1;text-decoration:underline}
+.book .bk-art-link{font-weight:600;font-size:10pt}
+.book .bk-stages{display:flex;justify-content:space-around;font-size:9pt;color:#31446a;margin:17pt 0;text-align:center}
+.book .bk-stages img{width:114pt;height:114pt;border-radius:9pt}
+.book .strek-unit .bk-ref{font-size:9pt}
+.book .strek-unit pre.original{background:#eff6f6;border-left:2pt solid #369e99;color:#123f45}
+.book .strek-unit pre.original code{color:#123f45}
+.book .strek-unit .bk-head{margin-bottom:7pt;padding-bottom:6pt}
+.book .strek-unit h1{font-size:17pt;margin:7pt 0}
+.book .strek-unit pre,.book .strek-unit pre code{font-size:8pt;line-height:1.28}
+.book .strek-unit pre{margin:4pt 0;padding:6pt 8pt}

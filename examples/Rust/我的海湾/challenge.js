@@ -1,0 +1,1 @@
+const MyBay = "BAY 320 18 3\nJUMP 9 47\nSCORE 110 120 130 140 150 160 170 180 190 200\nbar 66 0\nbeam 126 0\nwall 232 -1\nsweep 278 1"

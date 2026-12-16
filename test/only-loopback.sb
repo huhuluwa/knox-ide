@@ -1,0 +1,6 @@
+(version 1)
+(allow default)
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+; Only for headless clients and model servers. A second sandbox crashes Chromium.
+(deny process-exec (regex #"/Contents/MacOS/Knox$"))

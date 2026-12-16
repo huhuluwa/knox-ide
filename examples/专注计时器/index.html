@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专注计时器 · 砺石示例</title>
+<style>
+:root{--bg:#f6f6fa;--ink:#191f35;--muted:#58617a;--ring:#e4e7f1;--accent:#4466d4;--button:#e7ebf7}
+:root[data-theme=dark]{--bg:#141721;--ink:#f5f6ff;--muted:#aab4cd;--ring:#252c40;--accent:#94aaff;--button:#242c42;color-scheme:dark}
+*{box-sizing:border-box}
+body{min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:grid;place-items:center}
+main{padding:24px 12px;width:min(100%,425px);text-align:center}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.04em}
+button{background:var(--button);border:none;border-radius:10px;padding:10px 17px;color:var(--ink);font:inherit;cursor:pointer}
+button:hover{filter:brightness(.94)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.theme-toggle{background:transparent;font-size:22px;position:absolute;right:8px;top:4px}
+.ring{border-radius:50%;width:min(74vw,266px,54vh);aspect-ratio:1;margin:22px auto;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--left,100%),var(--ring) 0)}
+.face{width:96%;height:96%;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column}
+#phase{color:var(--muted);letter-spacing:.15em}
+#timer{font-size:clamp(32px,min(14vw,11vh),58px);line-height:1.3;font-weight:550;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#primary{background:#405fd4;color:white;min-width:112px}
+p{font-size:13px;color:var(--muted);margin:18px 0 0}
+</style>
+<body>
+<button class="theme-toggle" aria-label="切换深浅色" title="切换深浅色">◐</button>
+<main>
+  <h1>专注计时器</h1>
+  <div class="ring"><div class="face">
+    <span id="phase" aria-live="polite"></span>
+    <div id="timer" role="timer"></div>
+  </div></div>
+  <div class="controls"><button id="primary">开始</button><button id="reset">重置</button></div>
+  <p></p>
+</main>
+<script>
+const FOCUS = 25
+const REST = 5
+const root=document.documentElement
+const primary=document.querySelector('#primary')
+root.dataset.theme=localStorage.getItem('theme')||'light'
+document.querySelector('.theme-toggle').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+  localStorage.setItem('theme',root.dataset.theme)
+}
+let interval,deadline,resting=false,remaining=FOCUS*60000
+const duration=()=>60000*(resting?REST:FOCUS)
+function paint(){
+  const seconds=Math.ceil(remaining/1000)
+  document.querySelector('#timer').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+  document.querySelector('#phase').textContent=resting?'休息':'专注'
+  root.style.setProperty('--left',remaining/duration()*100+'%')
+  primary.textContent=interval?'暂停':remaining===duration()?'开始':'继续'
+}
+function stop(){clearInterval(interval);interval=null}
+function tick(){
+  remaining=Math.max(0,deadline-Date.now())
+  if(!remaining){stop();resting=!resting;remaining=duration()}
+  paint()
+}
+primary.onclick=()=>{
+  if(interval){stop();tick();return}
+  deadline=Date.now()+remaining
+  interval=setInterval(tick,200)
+  paint()
+}
+document.querySelector('#reset').onclick=()=>{stop();resting=false;remaining=duration();paint()}
+document.querySelector('p').textContent='专注 '+FOCUS+' 分钟 · 休息 '+REST+' 分钟'
+paint()
+</script>
+</body></html>

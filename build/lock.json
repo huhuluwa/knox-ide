@@ -1,0 +1,38 @@
+{
+  "Strek-0.2.4-macOS-universal.pkg": [
+    "https://github.com/HelgeSverre/strek/releases/download/v0.2.4/Strek-0.2.4-macOS-universal.pkg",
+    "e490d4332513448c22bc286ef36b4e877d567e2eec378af9e1cb6a071ec7605a"
+  ],
+  "strek-0.2.4-windows.zip": [
+    "https://github.com/HelgeSverre/strek/releases/download/v0.2.4/strek-x86_64-pc-windows-msvc.zip",
+    "75dd4a4d1b294b5783bfa4c37bee6be550156dfaeb51e7c8e0854fd06976742a"
+  ],
+  "strek-0.2.4-source.tar.gz": [
+    "https://github.com/HelgeSverre/strek/releases/download/v0.2.4/source.tar.gz",
+    "9c31234332665de7578a4ca5ce594941f6a5e74cf1e55ce7d06c32788ea61bfb"
+  ],
+  "darwin-arm64.zip": [
+    "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-darwin-arm64-1.143.17232.zip",
+    "ade8f5e0ebf47e5ea9e2478844f150c68e43def192b6f8be05d0329d25ec0917"
+  ],
+  "win32-x64.zip": [
+    "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-win32-x64-1.143.17232.zip",
+    "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d"
+  ],
+  "lang.vsix": [
+    "https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-zh-hans/1.148.0/file/MS-CEINTL.vscode-language-pack-zh-hans-1.148.0.vsix",
+    "0db7bb48db19a3f2925d09071d69be612f9f395b6e06b61b69015fbfe11fc679"
+  ],
+  "resedit.tgz": [
+    "https://registry.npmjs.org/resedit/-/resedit-3.1.1.tgz",
+    "11bbe2a8b75f7f57f15eaa18af4c0bcb124c60a1b9b7672d2d4255944a4bd15e"
+  ],
+  "pe-library.tgz": [
+    "https://registry.npmjs.org/pe-library/-/pe-library-2.0.3.tgz",
+    "a0e56f1c62c6e813458923c8936e57e36f23a2075708e41c73e536448c428dd1"
+  ],
+  "makensis.tgz": [
+    "https://ghcr.io/v2/homebrew/core/makensis/blobs/sha256:fb902fdc6f21f2d0dee4f78d6a1350263901624217ed2ae591b94d107e665a38",
+    "fb902fdc6f21f2d0dee4f78d6a1350263901624217ed2ae591b94d107e665a38"
+  ]
+}

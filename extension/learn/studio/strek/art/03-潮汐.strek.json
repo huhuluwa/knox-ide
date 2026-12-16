@@ -1,0 +1,737 @@
+{
+  "version": 4,
+  "nodes": [
+    {
+      "value": null,
+      "version": 0
+    },
+    {
+      "value": {
+        "name": "Root",
+        "parent": null,
+        "children": [
+          {
+            "idx": 2,
+            "version": 1
+          },
+          {
+            "idx": 3,
+            "version": 1
+          },
+          {
+            "idx": 4,
+            "version": 1
+          },
+          {
+            "idx": 5,
+            "version": 1
+          },
+          {
+            "idx": 6,
+            "version": 1
+          },
+          {
+            "idx": 7,
+            "version": 1
+          }
+        ],
+        "kind": "Group",
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "夜空",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      0.0,
+                      0.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      0.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      320.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      320.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          240.0,
+          180.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.0627451,
+              0.105882354,
+              0.23921569,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "月亮",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      120.0,
+                      60.0
+                    ],
+                    "in_handle": [
+                      0.0,
+                      -33.137085
+                    ],
+                    "out_handle": [
+                      0.0,
+                      33.137085
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      60.0,
+                      120.0
+                    ],
+                    "in_handle": [
+                      33.137085,
+                      0.0
+                    ],
+                    "out_handle": [
+                      -33.137085,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      60.0
+                    ],
+                    "in_handle": [
+                      0.0,
+                      33.137085
+                    ],
+                    "out_handle": [
+                      0.0,
+                      -33.137085
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      60.0,
+                      0.0
+                    ],
+                    "in_handle": [
+                      -33.137085,
+                      0.0
+                    ],
+                    "out_handle": [
+                      33.137085,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          340.0,
+          220.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              1.0,
+              0.80784315,
+              0.44705883,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "远浪",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      0.0,
+                      40.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      100.0,
+                      0.0
+                    ],
+                    "in_handle": [
+                      -60.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      60.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      260.0,
+                      80.0
+                    ],
+                    "in_handle": [
+                      -40.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      40.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      60.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      220.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      220.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          240.0,
+          280.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.3254902,
+              0.40392157,
+              0.93333334,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "浪尖",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      0.0,
+                      100.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      80.0,
+                      120.0
+                    ],
+                    "in_handle": [
+                      -60.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      60.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      260.0,
+                      0.0
+                    ],
+                    "in_handle": [
+                      -40.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      40.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      20.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      200.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      200.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          240.0,
+          300.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.34509805,
+              0.8901961,
+              0.8117647,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "近浪",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      0.0,
+                      40.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      80.0,
+                      80.0
+                    ],
+                    "in_handle": [
+                      -60.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      60.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      260.0,
+                      0.0
+                    ],
+                    "in_handle": [
+                      -40.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      40.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      20.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      140.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      140.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          240.0,
+          360.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.06666667,
+              0.5176471,
+              0.80784315,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    },
+    {
+      "value": {
+        "name": "深水",
+        "parent": {
+          "idx": 1,
+          "version": 1
+        },
+        "children": [],
+        "kind": {
+          "Shape": {
+            "contours": [
+              {
+                "anchors": [
+                  {
+                    "position": [
+                      0.0,
+                      0.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      80.0,
+                      60.0
+                    ],
+                    "in_handle": [
+                      -80.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      80.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      240.0,
+                      20.0
+                    ],
+                    "in_handle": [
+                      -40.0,
+                      0.0
+                    ],
+                    "out_handle": [
+                      40.0,
+                      0.0
+                    ],
+                    "mode": "Mirrored"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      40.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      320.0,
+                      100.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  },
+                  {
+                    "position": [
+                      0.0,
+                      100.0
+                    ],
+                    "in_handle": null,
+                    "out_handle": null,
+                    "mode": "Corner"
+                  }
+                ],
+                "closed": true
+              }
+            ]
+          }
+        },
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          240.0,
+          400.0
+        ],
+        "style": {
+          "fill": {
+            "Solid": [
+              0.105882354,
+              0.24705882,
+              0.5803922,
+              1.0
+            ]
+          },
+          "stroke": null,
+          "opacity": 1.0,
+          "fill_rule": "NonZero",
+          "paint_order": "FillAndStroke"
+        },
+        "clip_path": null,
+        "layout": "Free",
+        "visible": true,
+        "locked": false,
+        "deleted": false
+      },
+      "version": 1
+    }
+  ],
+  "root": {
+    "idx": 1,
+    "version": 1
+  },
+  "grid": {
+    "spacing": 20.0,
+    "major_every": 4
+  },
+  "guides": [],
+  "color_library": {
+    "groups": [],
+    "colors": []
+  }
+}

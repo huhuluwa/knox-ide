@@ -1,0 +1,18 @@
+[package]
+name = "read-strek"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "read-strek"
+path = "main.rs"
+
+[dependencies]
+editor_core = { path = "../upstream/crates/editor_core" }
+render_svg = { path = "../upstream/crates/render_svg" }
+
+[dev-dependencies]
+glam = "0.29"
+
+[workspace]

@@ -1,0 +1,12 @@
+/.build/
+/dist/
+/.venv/
+/evidence/
+/examples/课程工坊/index.html
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+node_modules/
+.env
+.env.*
