@@ -18,6 +18,24 @@
 
 **[下载全套离线课](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-offline-lessons.zip)**　约 32 MB，解压后打开「课程工坊/index.html」，或直接看 153 页合订 PDF。包含 8 条学习路线、示例源码和练习素材，可离线阅读。
 
+<details>
+<summary>看 18 秒离线演示 · 从一张星图到观星活动卡</summary>
+
+打开「HTML · 海岸观星夜」第 3 章，用下面四行替换练习区里的代码。
+
+```html
+<figure>
+  <img src="stars.svg" alt="三颗亮星连成三角形">
+  <figcaption>夏季大三角</figcaption>
+</figure>
+```
+
+运行检查，应当通过 3 项。删掉 `alt` 属性再试一次，看看哪一项变红。补回说明后，打开结课示例，填入昵称和日期，做一张可以打印的活动卡。
+
+![断网打开 HTML 课，填写图片说明，通过三项检查，预览活动卡并导出源码](docs/images/observing-night.webp)
+
+</details>
+
 [从第一行到可运行的程序](examples/topic) · [在 Knox 里继续编辑](examples/topic/README.md#导入课程)
 
 ## 下载 1.0.3
@@ -26,7 +44,7 @@
 | --- | --- | --- |
 | [macOS · Apple Silicon](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-mac-arm64.dmg) | 打开 DMG，将 Knox IDE 拖入应用程序 | 已运行桌面测试。本机签名，未经 Apple 公证 |
 | [Windows · x64](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-win-x64-Setup.exe) | 运行 EXE，按当前用户安装 | 未签名。已检查安装包和 3,256 份文件，尚未在原生 Windows 运行 |
-| [Linux · x64](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-linux-x64.tar.gz) | 解压后以普通用户运行 `./Knox-1.0.3/knox` | 预览版。见[平台说明](docs/build.md#linux) |
+| [Linux · x64](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-linux-x64.tar.gz) | 解压后以普通用户运行 `./Knox-1.0.3/knox` | 预览版。已在 Debian 13 x86-64 虚拟机[运行验证](docs/build.md#linux) |
 
 [发布说明和 SHA-256](https://github.com/huhuluwa/knox-ide/releases/tag/v1.0.3) · [从源码构建](docs/build.md)
 

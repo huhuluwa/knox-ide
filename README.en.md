@@ -33,6 +33,24 @@ You should get 11 words. Try replacing the input with `red blue red`. Recompile 
 
 **[All 143 lessons offline](https://github.com/huhuluwa/knox-ide/releases/download/v1.0.3/Knox-1.0.3-offline-lessons.zip)** · About 32 MB. Extract and open `课程工坊/index.html` or read the 153-page PDF.
 
+<details>
+<summary>Watch the 18-second offline demo · From a star chart to an event pass</summary>
+
+Open HTML chapter 3 in the Chinese course library. Replace the exercise with these four lines.
+
+```html
+<figure>
+  <img src="stars.svg" alt="三颗亮星连成三角形">
+  <figcaption>夏季大三角</figcaption>
+</figure>
+```
+
+Run the checks. All three should pass. Remove the `alt` attribute and check again. Restore the description, then open the final example and enter a nickname and date for a printable stargazing pass.
+
+![A learner adds alternative text, runs three checks, previews the pass and exports the source offline](docs/images/observing-night.webp)
+
+</details>
+
 [Release notes and checksums](https://github.com/huhuluwa/knox-ide/releases/tag/v1.0.3) · [Build instructions](docs/build.md)
 
 ## Make your own course
