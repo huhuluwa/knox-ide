@@ -4,11 +4,9 @@ on:
     branches: ['ios/knox-ipad-1.0.3']
     paths:
       - '.github/workflows/knox-desktop.yml'
-      - 'build/build.py'
-      - 'build/lock.json'
-      - 'build/setup.nsi'
-      - 'build/resources.mjs'
+      - 'build/**'
       - 'extension/**'
+      - 'test/academy*'
 permissions:
   contents: read
 concurrency:
@@ -16,8 +14,20 @@ concurrency:
   cancel-in-progress: true
 jobs:
   package:
-    runs-on: macos-15
-    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            mode: dmg
+            suffix: dmg
+            label: mac-arm64
+          - runner: ubuntu-24.04
+            mode: win
+            suffix: exe
+            label: win-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +39,12 @@ jobs:
         with:
           node-version: 24
       - run: python3 -m pip install Pillow==11.3.0
+      - name: Install Windows packaging tools
+        if: matrix.mode == 'win'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nsis p7zip-full
+          makensis -VERSION
       - name: Restore locked upstream archives
         uses: actions/cache@v4
         with:
@@ -38,40 +54,38 @@ jobs:
             .build/*.tar.gz
             .build/*.vsix
             .build/*.pkg
-          key: knox-desktop-inputs-${{ runner.arch }}-${{ hashFiles('build/lock.json') }}
-      - name: Check all locked downloads and native tools
+          key: knox-desktop-inputs-${{ matrix.mode }}-${{ hashFiles('build/lock.json') }}
+      - name: Build Knox using checked downloads
+        run: python3 -u build/build.py ${{ matrix.mode }}
+      - name: Read back Apple Silicon application from DMG
+        if: matrix.mode == 'dmg'
         run: |
           set -euo pipefail
-          uname -m
-          test "$(uname -m)" = arm64
-          python3 - <<'PY'
-          import sys
-          sys.path.insert(0, 'build')
-          import build
-          for dep in build.lock:
-              if 'linux' not in dep:
-                  print('Checking', dep, flush=True)
-                  build.fetch(dep)
-          build.verify_strek()
-          PY
-          mkdir -p .build/armnsis
-          tar xf .build/makensis.tgz -C .build/armnsis --strip-components 2
-          NSISDIR="$PWD/.build/armnsis/share/nsis" .build/armnsis/bin/makensis -VERSION
-      - name: Package and check installers
+          root="$RUNNER_TEMP/knox-dmg"
+          mkdir -p "$root"
+          hdiutil attach -readonly -nobrowse -mountpoint "$root" dist/*.dmg
+          trap 'hdiutil detach "$root"' EXIT
+          app="$root/Knox IDE.app"
+          codesign --verify --deep --strict "$app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Knox"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/KnoxOpenAI"
+          diff -qr ".build/mac-stage/Knox IDE.app/Contents/Resources/app/extensions/knox" "$app/Contents/Resources/app/extensions/knox"
+          shasum -a 256 dist/*.dmg
+      - name: Read back x64 application from NSIS
+        if: matrix.mode == 'win'
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/knox-exe"
+          7z t dist/*.exe
+          7z x -y "-o$root" dist/*.exe > "$RUNNER_TEMP/nsis.log"
+          file "$root/Knox.exe" | grep 'x86-64'
+          cmp .build/win-stage/Knox.exe "$root/Knox.exe"
+          diff -qr .build/win-stage/resources/app/extensions/knox "$root/resources/app/extensions/knox"
+          sha256sum dist/*.exe
+      - uses: actions/upload-artifact@v4
         if: hashFiles('extension/academy/index.html') != ''
-        run: |
-          set -euo pipefail
-          python3 build/build.py dmg win
-          shasum -a 256 dist/*.dmg dist/*.exe
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('dist/*.dmg') != ''
         with:
-          name: Knox-mac-arm64
-          path: dist/*.dmg
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('dist/*.exe') != ''
-        with:
-          name: Knox-win-x64
-          path: dist/*.exe
+          name: Knox-${{ matrix.label }}
+          path: dist/*.${{ matrix.suffix }}
+          if-no-files-found: error
           compression-level: 0

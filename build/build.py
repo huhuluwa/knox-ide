@@ -121,7 +121,7 @@ def mac():
     r=c/'Resources'
     customize(r/'app')
     run(sys.executable,here/'mac-preview.py',r/'app')
-    run('clang','-O2','-fobjc-arc','-framework','Foundation','-framework','Security',
+    run('clang','-arch','arm64','-mmacosx-version-min=12.0','-O2','-fobjc-arc','-framework','Foundation','-framework','Security',
         here/'OpenAI.m','-o',c/'MacOS/KnoxOpenAI')
     plist=c/'Info.plist'
     info=plistlib.loads(plist.read_bytes())
@@ -215,17 +215,23 @@ def windows():
     run('node',cache/'resources.mjs',cwd=stage)
     (stage/'VSCodium.exe').unlink()
     shutil.copy2(project/'启动 YOLO.cmd',stage)
-    nsis=cache/'armnsis'
-    nsis.mkdir(exist_ok=True)
-    run('tar','xf',fetch('makensis.tgz'),'-C',nsis,'--strip-components','2')
+    if sys.platform == 'linux':
+        compiler = Path('/usr/bin/makensis')
+        nsis_dir = Path('/usr/share/nsis')
+    else:
+        nsis=cache/'armnsis'
+        nsis.mkdir(exist_ok=True)
+        run('tar','xf',fetch('makensis.tgz'),'-C',nsis,'--strip-components','2')
+        compiler=nsis/'bin/makensis'
+        nsis_dir=nsis/'share/nsis'
     manifest=dist/'remove.nsh'
     with manifest.open('w',encoding='utf-8-sig') as f:
         for path in sorted(stage.rglob('*'),reverse=True):
             rel=str(path.relative_to(stage)).replace('/',chr(92)).replace('$','$$')
             op='RMDir' if path.is_dir() else 'Delete'
             print(f'{op} "$INSTDIR{chr(92)}{rel}"',file=f)
-    run(nsis/'bin/makensis' ,'-V2','-DSOURCE='+str(stage),'-DDEST='+str(dist),here/'setup.nsi',
-        env={**os.environ,'NSISDIR':str(nsis/'share/nsis')})
+    run(compiler,'-V2','-DSOURCE='+str(stage),'-DDEST='+str(dist),here/'setup.nsi',
+        env={**os.environ,'NSISDIR':str(nsis_dir)})
     manifest.unlink()
 
 if __name__=='__main__':
