@@ -13,6 +13,9 @@
 		BC0000000000000000000012 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* UIKit.framework */; };
 		BC0000000000000000000013 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* WebKit.framework */; };
 		BC0000000000000000000014 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* UniformTypeIdentifiers.framework */; };
+		BC0000000000000000000015 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* AVFoundation.framework */; };
+		BC0000000000000000000016 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* CoreMedia.framework */; };
+		BC0000000000000000000017 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* Vision.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +28,9 @@
 		F10000000000000000000012 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		F10000000000000000000013 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		F10000000000000000000014 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		F10000000000000000000015 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		F10000000000000000000016 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		F10000000000000000000017 /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -36,6 +42,9 @@
 				BC0000000000000000000012 /* UIKit.framework in Frameworks */,
 				BC0000000000000000000013 /* WebKit.framework in Frameworks */,
 				BC0000000000000000000014 /* UniformTypeIdentifiers.framework in Frameworks */,
+				BC0000000000000000000015 /* AVFoundation.framework in Frameworks */,
+				BC0000000000000000000016 /* CoreMedia.framework in Frameworks */,
+				BC0000000000000000000017 /* Vision.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +84,9 @@
 				F10000000000000000000012 /* UIKit.framework */,
 				F10000000000000000000013 /* WebKit.framework */,
 				F10000000000000000000014 /* UniformTypeIdentifiers.framework */,
+				F10000000000000000000015 /* AVFoundation.framework */,
+				F10000000000000000000016 /* CoreMedia.framework */,
+				F10000000000000000000017 /* Vision.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -199,7 +211,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -217,7 +229,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;

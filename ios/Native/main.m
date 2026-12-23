@@ -1,4 +1,8 @@
 #include <string.h>
+#include <math.h>
+#import <AVFoundation/AVFoundation.h>
+#import <CoreMedia/CoreMedia.h>
+#import <Vision/Vision.h>
 #import <dispatch/dispatch.h>
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
@@ -109,8 +113,256 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     return result;
 }
 
+// Local, opt-in hand input. Only the bundled main frame may use the bridge.
+// No camera image leaves captureOutput: and no microphone is configured.
+@interface KnoxHandCamera : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate> {
+    __weak WKWebView *_web;
+    dispatch_queue_t _queue;
+    dispatch_semaphore_t _delivery;
+    // Main thread only
+    Reply _pending;
+    BOOL _active, _waitingForForeground, _opening;
+    UIInterfaceOrientation _orientation;
+    // Session and Vision are serialized on _queue.
+    AVCaptureSession *_session;
+    AVCaptureVideoDataOutput *_output;
+    VNDetectHumanHandPoseRequest *_pose;
+    NSUInteger _stream, _failed;
+    double _last;
+}
+@property (atomic) NSUInteger ticket;
+- (instancetype)initWithWeb:(WKWebView *)web;
+- (NSDictionary *)status;
+- (void)start:(Reply)reply;
+- (void)stop:(NSString *)reason;
+- (void)layout;
+- (void)resign;
+- (void)foreground;
+@end
+
+@implementation KnoxHandCamera
+- (instancetype)initWithWeb:(WKWebView *)web {
+    if ((self=[super init])) {
+        _web=web;
+        _queue=dispatch_queue_create("app.knoxide.hand",DISPATCH_QUEUE_SERIAL);
+        _delivery=dispatch_semaphore_create(1);
+    }
+    return self;
+}
+- (AVCaptureDevice *)front {
+    return [AVCaptureDevice defaultDeviceWithDeviceType:AVCaptureDeviceTypeBuiltInWideAngleCamera
+                                              mediaType:AVMediaTypeVideo position:AVCaptureDevicePositionFront];
+}
+- (NSDictionary *)status {
+    NSString *name=@"restricted";
+    switch ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo]) {
+        case AVAuthorizationStatusAuthorized: name=@"authorized"; break;
+        case AVAuthorizationStatusNotDetermined: name=@"notDetermined"; break;
+        case AVAuthorizationStatusDenied: name=@"denied"; break;
+        default: break;
+    }
+    return @{@"available":@([self front]!=nil),@"active":@(_active),@"starting":@(_pending!=nil),@"authorization":name};
+}
+- (void)releaseSession {
+    if (!_session) return;
+    [NSNotificationCenter.defaultCenter removeObserver:self name:nil object:_session];
+    [_output setSampleBufferDelegate:nil queue:NULL];
+    // stopRunning also cancels the system's automatic restart after an interruption.
+    [_session stopRunning];
+    _session=nil; _output=nil; _pose=nil;
+}
+- (void)report:(NSDictionary *)event finished:(void (^)(id,NSError *))done {
+    WKWebView *web=_web;
+    NSData *data=[NSJSONSerialization dataWithJSONObject:event options:0 error:NULL];
+    if (!web || !data) {if (done) done(nil,nil); return;}
+    NSString *json=[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    [web evaluateJavaScript:[NSString stringWithFormat:@"window.KnoxHandFrame?.(%@);void 0",json]
+         completionHandler:done];
+}
+- (void)stop:(NSString *)reason {
+    BOOL notify=_active && reason.length>0;
+    self.ticket++;
+    _active=NO; _waitingForForeground=NO; _opening=NO;
+    Reply pending=_pending; _pending=nil;
+    dispatch_async(_queue, ^{ [self releaseSession]; });
+    if (pending) pending(nil,reason?:@"已取消相机启动。");
+    if (notify) [self report:@{@"points":@[],@"t":@0,@"error":reason} finished:nil];
+}
+- (void)fail:(NSString *)reason ticket:(NSUInteger)ticket {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (ticket==self.ticket) [self stop:reason];
+    });
+}
+- (void)interrupted:(NSNotification *)note {
+    dispatch_async(_queue, ^{
+        if (note.object==self->_session) [self fail:@"相机已中断。请返回游戏，手动重新开启。" ticket:self->_stream];
+    });
+}
+// This rotation API is available on iOS 16. For a data output it rotates the
+// actual frames so Vision can always interpret them as upright.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+- (BOOL)orient:(UIInterfaceOrientation)orientation {
+    AVCaptureConnection *c=[_output connectionWithMediaType:AVMediaTypeVideo];
+    if (!c.isVideoOrientationSupported) return NO;
+    switch (orientation) {
+        case UIInterfaceOrientationLandscapeLeft: c.videoOrientation=AVCaptureVideoOrientationLandscapeLeft; break;
+        case UIInterfaceOrientationLandscapeRight: c.videoOrientation=AVCaptureVideoOrientationLandscapeRight; break;
+        case UIInterfaceOrientationPortraitUpsideDown: c.videoOrientation=AVCaptureVideoOrientationPortraitUpsideDown; break;
+        default: c.videoOrientation=AVCaptureVideoOrientationPortrait; break;
+    }
+    if (c.isVideoMirroringSupported) { c.automaticallyAdjustsVideoMirroring=NO; c.videoMirrored=NO; }
+    return YES;
+}
+#pragma clang diagnostic pop
+- (void)layout {
+    UIInterfaceOrientation next=_web.window.windowScene.interfaceOrientation;
+    if (next==UIInterfaceOrientationUnknown || next==_orientation) return;
+    _orientation=next;
+    if (!_opening && !_active) return;
+    NSUInteger ticket=self.ticket;
+    dispatch_async(_queue, ^{
+        if (self->_stream==ticket && self.ticket==ticket) [self orient:next];
+    });
+}
+- (void)open:(NSUInteger)ticket orientation:(UIInterfaceOrientation)orientation {
+    if (self.ticket!=ticket) return;
+    AVCaptureDevice *camera=[self front];
+    if (!camera) { [self fail:@"此设备没有可用前置相机，请切换触控模式。" ticket:ticket];return; }
+    NSError *error=nil;
+    AVCaptureDeviceInput *input=[AVCaptureDeviceInput deviceInputWithDevice:camera error:&error];
+    AVCaptureSession *session=[AVCaptureSession new];
+    if (!input || ![session canAddInput:input]) {
+        [self fail:error.localizedDescription?:@"无法读取前置相机。" ticket:ticket];
+        return;
+    }
+    [session addInput:input];
+    if ([session canSetSessionPreset:AVCaptureSessionPreset640x480]) session.sessionPreset=AVCaptureSessionPreset640x480;
+    AVCaptureVideoDataOutput *output=[AVCaptureVideoDataOutput new];
+    output.alwaysDiscardsLateVideoFrames=YES;
+    if (![session canAddOutput:output]) { [self fail:@"设备无法提供相机画面。" ticket:ticket];return; }
+    [session addOutput:output];
+    _stream=ticket; _session=session; _output=output; _last=-1; _failed=0;
+    if (![self orient:orientation]) { [self fail:@"相机不支持屏幕方向调整。" ticket:ticket];return; }
+    _pose=[VNDetectHumanHandPoseRequest new]; _pose.maximumHandCount=1;
+    [output setSampleBufferDelegate:self queue:_queue];
+    for (NSString *name in @[AVCaptureSessionWasInterruptedNotification,AVCaptureSessionRuntimeErrorNotification,AVCaptureSessionDidStopRunningNotification])
+        [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(interrupted:) name:name object:session];
+    if (self.ticket!=ticket) { [self releaseSession]; return; }
+    [session startRunning];
+    if (!session.isRunning || session.isInterrupted) { [self fail:@"相机被占用或无法启动。请退出分屏后重试。" ticket:ticket];return; }
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (self.ticket!=ticket || !self->_pending) return;
+        self->_opening=NO; self->_active=YES;
+        Reply pending=self->_pending; self->_pending=nil;
+        pending(@{@"ok":@YES},nil);
+    });
+}
+- (void)foreground {
+    if (!_pending || !_waitingForForeground || _opening) return;
+    UIWindowScene *scene=_web.window.windowScene;
+    if (!scene || scene.activationState!=UISceneActivationStateForegroundActive) return;
+    _waitingForForeground=NO;
+    _opening=YES;
+    UIInterfaceOrientation orientation=scene.interfaceOrientation;
+    _orientation=orientation;
+    NSUInteger ticket=self.ticket;
+    dispatch_async(_queue, ^{ [self open:ticket orientation:orientation]; });
+}
+- (void)resign {
+    // The system's first permission prompt temporarily deactivates the scene.
+    if (_active || _opening) [self stop:@"已暂停相机。请在游戏中手动重新开启。"];
+}
+- (void)start:(Reply)reply {
+    if (_active) { reply(@{@"ok":@YES},nil); return; }
+    if (_pending) { reply(nil,@"相机正在启动。");return; }
+    if (!_web.window.windowScene || _web.window.windowScene.activationState!=UISceneActivationStateForegroundActive) {
+        reply(nil,@"请在应用前台开启相机。");return;
+    }
+    if (![self front]) { reply(nil,@"未找到前置相机，模拟器或无相机设备可使用触控模式。");return; }
+    _pending=reply;
+    NSUInteger ticket=self.ticket+1; self.ticket=ticket;
+    void (^permission)(BOOL)=^(BOOL allowed) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self.ticket!=ticket) return;
+            if (!allowed) { [self stop:@"没有相机权限。可在系统设置中允许 Knox 使用相机，或用触控模式。"];return; }
+            self->_waitingForForeground=YES;
+            [self foreground];
+        });
+    };
+    AVAuthorizationStatus status=[AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
+    if (status==AVAuthorizationStatusNotDetermined)
+        [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:permission];
+    else permission(status==AVAuthorizationStatusAuthorized);
+}
+- (NSArray *)points:(VNHumanHandPoseObservation *)hand mirrored:(BOOL)mirrored {
+    if (!hand) return @[];
+    NSArray *joints=@[
+        VNHumanHandPoseObservationJointNameWrist,
+        VNHumanHandPoseObservationJointNameThumbCMC, VNHumanHandPoseObservationJointNameThumbMP,
+        VNHumanHandPoseObservationJointNameThumbIP, VNHumanHandPoseObservationJointNameThumbTip,
+        VNHumanHandPoseObservationJointNameIndexMCP, VNHumanHandPoseObservationJointNameIndexPIP,
+        VNHumanHandPoseObservationJointNameIndexDIP, VNHumanHandPoseObservationJointNameIndexTip,
+        VNHumanHandPoseObservationJointNameMiddleMCP, VNHumanHandPoseObservationJointNameMiddlePIP,
+        VNHumanHandPoseObservationJointNameMiddleDIP, VNHumanHandPoseObservationJointNameMiddleTip,
+        VNHumanHandPoseObservationJointNameRingMCP, VNHumanHandPoseObservationJointNameRingPIP,
+        VNHumanHandPoseObservationJointNameRingDIP, VNHumanHandPoseObservationJointNameRingTip,
+        VNHumanHandPoseObservationJointNameLittleMCP, VNHumanHandPoseObservationJointNameLittlePIP,
+        VNHumanHandPoseObservationJointNameLittleDIP, VNHumanHandPoseObservationJointNameLittleTip
+    ];
+    NSMutableArray *points=[NSMutableArray arrayWithCapacity:joints.count];
+    NSUInteger count=0;
+    for (NSString *joint in joints) {
+        VNRecognizedPoint *point=[hand recognizedPointForJointName:joint error:NULL];
+        if (!point || point.confidence<0.25f || !isfinite(point.x) || !isfinite(point.y) ||
+            point.x<0 || point.x>1 || point.y<0 || point.y>1) {
+            [points addObject:NSNull.null]; continue;
+        }
+        // Vision uses a lower-left origin. Mirror horizontally once for selfie input.
+        [points addObject:@[@(mirrored?point.x:1-point.x), @(1-point.y)]];
+        count++;
+    }
+    if (count<8 || points[0]==NSNull.null || points[8]==NSNull.null) return @[];
+    return points;
+}
+- (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)buffer fromConnection:(AVCaptureConnection *)connection {
+    @autoreleasepool {
+        NSUInteger ticket=_stream;
+        if (_output!=output || self.ticket!=ticket) return;
+        double now=1000.0*CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(buffer));
+        if (!isfinite(now) || (now>=_last && now-_last<30)) return;
+        if (dispatch_semaphore_wait(_delivery,DISPATCH_TIME_NOW)!=0) return;
+        _last=now;
+        VNImageRequestHandler *handler=[[VNImageRequestHandler alloc] initWithCMSampleBuffer:buffer options:@{}];
+        NSError *error=nil;
+        BOOL ok=[handler performRequests:@[_pose] error:&error];
+        _failed=ok?0:_failed+1;
+        if (_failed>=6) {
+            [self fail:error.localizedDescription?:@"暂时无法识别手部，请再试一次。" ticket:ticket];
+            dispatch_semaphore_signal(_delivery);
+            return;
+        }
+        NSArray *points=ok?[self points:_pose.results.firstObject mirrored:connection.isVideoMirrored]:@[];
+        CMFormatDescriptionRef format=CMSampleBufferGetFormatDescription(buffer);
+        double aspect=1.0;
+        if (format) {
+            CMVideoDimensions dimensions=CMVideoFormatDescriptionGetDimensions(format);
+            if (dimensions.width>0 && dimensions.height>0) aspect=(double)dimensions.width/dimensions.height;
+        }
+        dispatch_semaphore_t gate=_delivery;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self.ticket!=ticket || !self->_active) {dispatch_semaphore_signal(gate);return;}
+            [self report:@{@"points":points,@"t":@(now),@"aspect":@(aspect)} finished:^(id value,NSError *jsError){
+                dispatch_semaphore_signal(gate);
+            }];
+        });
+    }
+}
+@end
+
 @interface KnoxController : UIViewController <WKScriptMessageHandlerWithReply,WKNavigationDelegate,UIDocumentPickerDelegate,NSURLSessionTaskDelegate>
 @property (nonatomic,strong) WKWebView *web;
+@property (nonatomic,strong) KnoxHandCamera *hands;
 @property (nonatomic,strong) NSURL *home, *root, *entry, *exportDir;
 @property (nonatomic,strong) dispatch_queue_t files;
 @property (nonatomic,copy) Reply pending;
@@ -129,6 +381,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     WKWebViewConfiguration *config=[WKWebViewConfiguration new];
     [config.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"knox"];
     self.web=[[WKWebView alloc] initWithFrame:CGRectZero configuration:config];
+    self.hands=[[KnoxHandCamera alloc] initWithWeb:self.web];
     self.web.navigationDelegate=self;
     self.web.opaque=NO;
     self.web.backgroundColor=self.view.backgroundColor;
@@ -146,6 +399,13 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.entry=[NSBundle.mainBundle URLForResource:@"index" withExtension:@"html" subdirectory:@"Web"];
     [self.web loadFileURL:self.entry allowingReadAccessToURL:self.entry.URLByDeletingLastPathComponent];
 }
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self.hands layout];
+}
+- (void)webView:(WKWebView *)web didStartProvisionalNavigation:(WKNavigation *)navigation {
+    [self.hands stop:nil];
+}
 - (UIStatusBarStyle)preferredStatusBarStyle {return UIStatusBarStyleLightContent;}
 - (void)webView:(WKWebView *)web decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(void (^)(WKNavigationActionPolicy))answer {
     NSURL *url=action.request.URL;
@@ -155,6 +415,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     answer(allow?WKNavigationActionPolicyAllow:WKNavigationActionPolicyCancel);
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)web {
+    [self.hands stop:nil];
     [self resetRoot];
     [web loadFileURL:self.entry allowingReadAccessToURL:self.entry.URLByDeletingLastPathComponent];
 }
@@ -163,6 +424,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.scoped=NO;self.root=self.home;
 }
 - (void)shutdown {
+    [self.hands stop:nil];
     [self.web.configuration.userContentController removeScriptMessageHandlerForName:@"knox" contentWorld:WKContentWorld.pageWorld];
     [self resetRoot];
 }
@@ -274,6 +536,9 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     NSDictionary *body=message.body;
     NSString *op=str(body[@"op"]);
     if ([@[@"folder",@"import",@"export"] containsObject:op]) { [self picker:body reply:reply];return; }
+    if ([op isEqual:@"handStatus"]) { reply([self.hands status],nil);return; }
+    if ([op isEqual:@"handStart"]) { [self.hands start:reply];return; }
+    if ([op isEqual:@"handStop"]) { [self.hands stop:nil];reply(@{@"ok":@YES},nil);return; }
     if ([op isEqual:@"home"]) { [self resetRoot];reply(@"Knox IDE",nil);return; }
     if ([op isEqual:@"ask"]) { [self ask:body reply:reply];return; }
     if ([op isEqual:@"boot"]) {
@@ -301,7 +566,14 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.window.rootViewController=[KnoxController new];
     [self.window makeKeyAndVisible];
 }
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    [((KnoxController *)self.window.rootViewController).hands foreground];
+}
+- (void)sceneWillResignActive:(UIScene *)scene {
+    [((KnoxController *)self.window.rootViewController).hands resign];
+}
 - (void)sceneDidEnterBackground:(UIScene *)scene {
+    [((KnoxController *)self.window.rootViewController).hands stop:@"应用已进入后台，相机已关闭。"];
     KnoxController *c=(KnoxController *)self.window.rootViewController;
     [c.web evaluateJavaScript:@"window.knoxFlush?.()" completionHandler:nil];
 }
