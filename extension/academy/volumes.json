@@ -1,0 +1,14 @@
+[
+  ["java", "Java篇"],
+  ["python", "Python篇"],
+  ["html", "HTML篇"],
+  ["css", "CSS篇"],
+  ["js", "JavaScript篇"],
+  ["c", "C 语言篇"],
+  ["rust", "Rust篇"],
+  ["node", "Node.js篇"],
+  ["web", "网页交互篇"],
+  ["practice", "实练篇"],
+  ["weave", "织网篇"],
+  ["game", "云岫试剑篇"]
+]

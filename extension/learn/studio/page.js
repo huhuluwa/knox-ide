@@ -16,7 +16,7 @@ function page(courses,desktop=false,selected=''){
     native:read('strek/art/'+name+'.strek.json')
   }))
   const showcase=strek&&'data:image/gif;base64,'+b64(read('strek/upstream/docs/assets/strek-showcase.gif',null))
-  const data={desktop,courses,selected,schema,demos,extra,strek,showcase,stars:'data:image/svg+xml;base64,'+b64(read('attendance/stars.svg'))}
+  const data={desktop,volumes:desktop?require('../../academy/volumes.json'):[],courses,selected,schema,demos,extra,strek,showcase,stars:'data:image/svg+xml;base64,'+b64(read('attendance/stars.svg'))}
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; frame-src blob: 'self'; form-action 'none'; base-uri 'none'">

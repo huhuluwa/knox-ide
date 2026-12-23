@@ -11,7 +11,7 @@ for(const vi of Resource.VersionInfo.fromEntries(res.entries)){
   vi.setFileVersion(1,0,4,0)
   for(const lang of vi.getAllLanguagesForStringValues()) vi.setStringValues(lang,{
     FileDescription:'Knox IDE',ProductName:'Knox IDE',InternalName:'Knox',
-    OriginalFilename:'Knox.exe',CompanyName:'Knox',ProductVersion:'1.0.4',FileVersion:'1.0.4'
+    OriginalFilename:'Knox.exe',CompanyName:'Knox',ProductVersion:'1.0.5',FileVersion:'1.0.5'
   })
   vi.outputToResourceEntries(res.entries)
 }

@@ -1,6 +1,10 @@
 'use strict'
 const fs = require('node:fs')
-const lessons = Object.freeze({web:'index.html',book:'classic.html',game:'game.html'})
+const volumes = require('../academy/volumes.json')
+const lessons = Object.freeze({
+  web:'index.html', book:'classic.html', game:'game.html',
+  ...Object.fromEntries(volumes.map(([key])=>['volume-'+key, 'volume-'+key+'.html']))
+})
 
 // Messages choose a shipped page. They never supply a file path or a URL.
 module.exports = async function openLesson(v,context,id) {

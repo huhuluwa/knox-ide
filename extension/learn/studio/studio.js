@@ -57,10 +57,12 @@ function home(){
   <div class="between section-title"><div><div class="kicker">KNOX　 /　STUDIO</div><h1>教程总览</h1></div>
   <div class="tools"><span class="muted">${builtin.length?builtin.length+' 条内置路线　·　'+total+' 章':''}${custom.length?'　'+custom.length+' 门自定课程':''}</span>
   ${host&&builtin.length?button('pdfAll','下载合订 PDF'):''}</div></div>
-  ${host?`<section class="academy" aria-label="赤霄宗实修">
-    <div><h2>焚天诀 · 织网篇</h2>
-    <p>从第一段 HTML 到能加入商品的购物车，再发布自己的作品集。点击后用本机浏览器打开离线课。</p></div>
-    <div class="tools">${button('academy','从零建站 ↗','web','primary')}${button('academy','编程全书 ↗','book')}${button('academy','云岫试剑 ↗','game')}</div>
+  ${host?`<section class="academy" aria-label="焚天诀分篇书架">
+    <div><h2>焚天诀 · 分篇书架</h2>
+    <p>每篇都能单独学。点击篇名，用本机浏览器打开离线课程。</p></div>
+    <div class="tools">${button('academy','打开书架 ↗','web','primary')}${button('academy','六卷原典 ↗','book')}</div>
+    <nav aria-label="分篇直达" class="chapters">${Data.volumes.map(([key,label],i)=>
+      `<button data-do="academy" data-id="volume-${esc(key)}"><span>${String(i+1).padStart(2,'0')}</span>${esc(label)}</button>`).join('')}</nav>
   </section>`:''}
   ${focus?`<section class="feature">${art(focus,'feature',true)}<div>
     <div class="kicker">${nDone(focus)?'继续学习':focus.id==='rust'?'推荐路线':'已选课程'}　 /　${esc(focus.level)}　·　${focus.chapters.length} 章</div>

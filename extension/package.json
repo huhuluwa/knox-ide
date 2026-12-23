@@ -1,7 +1,7 @@
 {
   "name":"knox", "displayName":"砺石 · Knox IDE", "publisher":"knox",
   "description":"用中文创建项目，审查 AI 改动并随时接管编辑器。",
-  "version":"1.0.4", "engines":{"vscode":"^1.100.0"},
+  "version":"1.0.5", "engines":{"vscode":"^1.100.0"},
   "main":"./extension.js","activationEvents":["onStartupFinished","onWebviewPanel:knox.main"],
   "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"需要信任项目后才能运行任务。"}},
   "contributes":{
@@ -10,9 +10,9 @@
       {"command":"knox.learn","title":"砺石：编程教程","icon":"$(book)"},
       {"command":"knox.courses","title":"砺石：教程总览与主题制课","icon":"$(library)"},
       {"command":"knox.vsix","title":"砺石：从 VSIX 安装扩展"},
-      {"command":"knox.academy","title":"砺石：焚天诀 · 织网篇，从零制作个人网站"},
-      {"command":"knox.classic","title":"砺石：赤霄宗 · 焚天诀编程全书"},
-      {"command":"knox.yunxiu","title":"砺石：终章实战 · 云岫试剑"},
+      {"command":"knox.academy","title":"砺石：焚天诀 · 分篇书架"},
+      {"command":"knox.classic","title":"砺石：焚天诀 · 六卷原典（旧版）"},
+      {"command":"knox.yunxiu","title":"砺石：焚天诀 · 终章云岫试剑"},
       {"command":"knox.bay","title":"砺石：逐风海湾 · JavaScript 选修课","icon":"$(rocket)"},
       {"command":"knox.attach","title":"砺石：添加选区到任务"},
       {"command":"knox.connection","title":"砺石：连接 AI"},

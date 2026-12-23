@@ -159,3 +159,17 @@ jobs:
           path: dist/chunk-07
           compression-level: 0
           retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-08') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-08
+          path: dist/chunk-08
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-09') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-09
+          path: dist/chunk-09
+          compression-level: 0
+          retention-days: 1

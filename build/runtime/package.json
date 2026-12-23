@@ -1,0 +1,13 @@
+{
+  "name": "knox-academy-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@wasm-oj/browser": "0.2.7",
+    "@wasm-oj/toolchain-java": "0.2.1",
+    "@wasm-oj/toolchain-rust": "0.2.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3"
+  }
+}
