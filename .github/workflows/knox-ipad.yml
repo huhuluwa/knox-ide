@@ -4,14 +4,23 @@ on:
     branches: ['ios/knox-ipad-1.0.3']
     paths: ['.github/workflows/knox-ipad.yml', 'ios/**', 'extension/learn/**', 'examples/topic/**', 'build/Knox.svg']
   workflow_dispatch:
+    inputs:
+      mac:
+        type: choice
+        description: 'macOS build host'
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
+          - macos-15-intel
 permissions:
   contents: read
 concurrency:
-  group: knox-ipad-mac26-${{ github.ref }}
+  group: knox-ipad-${{ inputs.mac || (contains(github.event.head_commit.message, '[intel-ci]') && 'macos-15-intel') || 'macos-26' }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || (contains(github.event.head_commit.message, '[intel-ci]') && 'macos-15-intel') || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
