@@ -2,6 +2,7 @@
 #include <math.h>
 #import <AVFoundation/AVFoundation.h>
 #import <CoreMedia/CoreMedia.h>
+@import CoreHaptics;
 #import <Vision/Vision.h>
 #import <dispatch/dispatch.h>
 #import <UIKit/UIKit.h>
@@ -363,6 +364,10 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
 @interface KnoxController : UIViewController <WKScriptMessageHandlerWithReply,WKNavigationDelegate,UIDocumentPickerDelegate,NSURLSessionTaskDelegate>
 @property (nonatomic,strong) WKWebView *web;
 @property (nonatomic,strong) KnoxHandCamera *hands;
+@property (nonatomic) BOOL impactSupported;
+@property (nonatomic) NSTimeInterval nextImpact, nextBlast;
+@property (nonatomic) NSUInteger impactTicket;
+@property (nonatomic,strong) UIImpactFeedbackGenerator *slice, *blast, *echo, *restore;
 @property (nonatomic,strong) NSURL *home, *root, *entry, *exportDir;
 @property (nonatomic,strong) dispatch_queue_t files;
 @property (nonatomic,copy) Reply pending;
@@ -371,6 +376,37 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
 @end
 
 @implementation KnoxController
+- (BOOL)canImpact {
+    UIWindowScene *scene=self.web.window.windowScene;
+    return self.impactSupported && scene && scene.activationState==UISceneActivationStateForegroundActive &&
+        UIApplication.sharedApplication.applicationState==UIApplicationStateActive;
+}
+- (void)gameImpact:(NSString *)kind reply:(Reply)reply {
+    if (!kind || ![@[@"probe",@"bomb",@"fruit",@"hurt",@"heal"] containsObject:kind]) {
+        reply(nil,@"不支持的触感类型。");return;
+    }
+    reply(@{@"ok":@YES,@"supported":@(self.impactSupported)},nil);
+    if ([kind isEqual:@"probe"] || ![self canImpact]) return;
+    NSTimeInterval now=NSProcessInfo.processInfo.systemUptime;
+    if ([kind isEqual:@"bomb"]) {
+        // A blast takes priority over a fruit hit in the same stroke.
+        if (now<self.nextBlast) return;
+        self.nextBlast=now+.55;self.nextImpact=now+.28;
+        [self.blast impactOccurred];
+        [self.echo prepare];
+        NSUInteger ticket=++_impactTicket;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW,110*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+            if (ticket==self.impactTicket && [self canImpact] && NSProcessInfo.processInfo.systemUptime-now<.24)
+                [self.echo impactOccurred];
+        });
+        return;
+    }
+    if (now<self.nextImpact) return;
+    self.nextImpact=now+.08;
+    if ([kind isEqual:@"fruit"]) [self.slice impactOccurred];
+    else if ([kind isEqual:@"heal"]) [self.restore impactOccurred];
+    else [self.echo impactOccurred];
+}
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.overrideUserInterfaceStyle=UIUserInterfaceStyleDark;
@@ -381,6 +417,13 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     WKWebViewConfiguration *config=[WKWebViewConfiguration new];
     [config.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"knox"];
     self.web=[[WKWebView alloc] initWithFrame:CGRectZero configuration:config];
+    self.impactSupported=[CHHapticEngine capabilitiesForHardware].supportsHaptics;
+    if (self.impactSupported) {
+        self.slice=[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+        self.blast=[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
+        self.echo=[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+        self.restore=[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleSoft];
+    }
     self.hands=[[KnoxHandCamera alloc] initWithWeb:self.web];
     self.web.navigationDelegate=self;
     self.web.opaque=NO;
@@ -404,6 +447,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     [self.hands layout];
 }
 - (void)webView:(WKWebView *)web didStartProvisionalNavigation:(WKNavigation *)navigation {
+    self.impactTicket++;
     [self.hands stop:nil];
 }
 - (UIStatusBarStyle)preferredStatusBarStyle {return UIStatusBarStyleLightContent;}
@@ -424,6 +468,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.scoped=NO;self.root=self.home;
 }
 - (void)shutdown {
+    self.impactTicket++;
     [self.hands stop:nil];
     [self.web.configuration.userContentController removeScriptMessageHandlerForName:@"knox" contentWorld:WKContentWorld.pageWorld];
     [self resetRoot];
@@ -539,6 +584,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     if ([op isEqual:@"handStatus"]) { reply([self.hands status],nil);return; }
     if ([op isEqual:@"handStart"]) { [self.hands start:reply];return; }
     if ([op isEqual:@"handStop"]) { [self.hands stop:nil];reply(@{@"ok":@YES},nil);return; }
+    if ([op isEqual:@"gameImpact"]) { [self gameImpact:str(body[@"kind"]) reply:reply];return; }
     if ([op isEqual:@"home"]) { [self resetRoot];reply(@"Knox IDE",nil);return; }
     if ([op isEqual:@"ask"]) { [self ask:body reply:reply];return; }
     if ([op isEqual:@"boot"]) {
@@ -570,6 +616,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     [((KnoxController *)self.window.rootViewController).hands foreground];
 }
 - (void)sceneWillResignActive:(UIScene *)scene {
+    ((KnoxController *)self.window.rootViewController).impactTicket++;
     [((KnoxController *)self.window.rootViewController).hands resign];
 }
 - (void)sceneDidEnterBackground:(UIScene *)scene {
