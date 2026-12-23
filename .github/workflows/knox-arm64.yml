@@ -1,0 +1,60 @@
+name: Knox Apple Silicon verification
+on:
+  push:
+    branches: ['ios/knox-ipad-1.0.3']
+    paths: ['.github/workflows/knox-arm64.yml']
+permissions:
+  contents: read
+jobs:
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 1caa754dfb19cfa4171c0e9d8ae925088d4b1d27
+      - name: Verify pinned desktop release and Apple Silicon builder
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(git rev-parse HEAD)" = 1caa754dfb19cfa4171c0e9d8ae925088d4b1d27
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 -m pip install Pillow==11.3.0
+      - name: Restore locked upstream archives
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/*.zip
+            .build/*.tgz
+            .build/*.tar.gz
+            .build/*.vsix
+            .build/*.pkg
+          key: knox-desktop-inputs-dmg-${{ hashFiles('build/lock.json') }}
+      - name: Check course assets and local commands
+        run: node --test test/academy.test.js
+      - name: Build Knox using checked downloads
+        run: python3 -u build/build.py dmg
+      - name: Read back Apple Silicon application from DMG
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/knox-dmg"
+          mkdir -p "$root"
+          hdiutil attach -readonly -nobrowse -mountpoint "$root" dist/*.dmg
+          trap 'hdiutil detach "$root"' EXIT
+          app="$root/Knox IDE.app"
+          codesign --verify --deep --strict "$app"
+          lipo "$app/Contents/MacOS/Knox" -verify_arch arm64
+          lipo "$app/Contents/MacOS/KnoxOpenAI" -verify_arch arm64
+          diff -qr ".build/mac-stage/Knox IDE.app/Contents/Resources/app/extensions/knox" "$app/Contents/Resources/app/extensions/knox"
+          shasum -a 256 dist/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Knox-mac-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0
