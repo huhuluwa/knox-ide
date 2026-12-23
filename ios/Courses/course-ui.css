@@ -1,0 +1,75 @@
+.kc-root {
+  width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;
+  display:flex;flex-direction:column;flex:1 1 auto;color:var(--fg);background:var(--bg);
+  font:14px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  overflow-wrap:anywhere;letter-spacing:normal;
+}
+.kc-root * {box-sizing:border-box;min-width:0}
+.kc-root button, .kc-root summary {
+  font:inherit;cursor:pointer;touch-action:manipulation;min-height:44px;
+  -webkit-user-select:none;user-select:none;
+}
+.kc-root button {
+  color:var(--fg);padding:6px;border:1px solid transparent;background:transparent;
+  display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;border-radius:8px;
+}
+.kc-root button:disabled {opacity:.4;cursor:default}
+.kc-root button:active:not(:disabled) {background:var(--hover)}
+.kc-root :focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+.kc-top,.kc-footer {padding:0 13px;flex:none;background:var(--surface)}
+.kc-top {display:flex;align-items:center;gap:8px;min-height:47px;border-bottom:1px solid var(--line)}
+.kc-top strong {font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-root .kc-back {color:var(--blue);margin-left:-6px;flex:none}
+.kc-num,.kc-index,.kc-item .kc-pass {font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
+.kc-num {margin-left:auto}
+.kc-body {
+  flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:0 13px 16px;
+  overscroll-behavior:contain;position:relative;-webkit-user-select:text;user-select:text;
+}
+.kc-root h2 {font-size:19px;line-height:1.4;margin:16px 0 6px;font-weight:620}
+.kc-root h3 {font:600 12px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--sub);margin:19px 0 6px;letter-spacing:.035em}
+.kc-root p {margin:9px 0 14px;color:var(--fg);font-size:14px}
+.kc-root .kc-muted {font-size:13px;color:var(--sub)}
+.kc-root .kc-tags {font-size:12px;color:var(--blue);margin-bottom:12px}
+.kc-root .kc-resume {padding:10px 12px;display:block;text-align:left;margin:14px 0 0;background:var(--surface);width:100%;border-color:var(--line)}
+.kc-resume span {display:block;color:var(--blue);font-size:12px;margin:0 0 4px}
+.kc-root .kc-item {
+  text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  padding:8px 1px;min-height:48px;
+}
+.kc-root .kc-item[aria-current] {color:var(--blue)}
+.kc-name {flex:1}
+.kc-index {font-family:ui-monospace,"SF Mono",monospace;margin-right:3px}
+.kc-badge {
+  color:var(--blue);font:600 12px/1.3 ui-monospace,"SF Mono",monospace;
+  background:var(--surface);border:1px solid var(--line);border-radius:7px;
+  flex:none;display:grid;place-items:center;width:30px;height:30px;
+}
+.kc-row,.kc-nav {display:flex;align-items:stretch;gap:7px}
+.kc-root .kc-row button {font-weight:550;font-size:14px;flex:1;border-color:var(--line)}
+.kc-root .kc-row .kc-primary {background:var(--action);color:var(--onAction);border-color:transparent}
+.kc-root .kc-row .kc-demo {color:var(--blue);border-color:var(--line);background:var(--surface)}
+.kc-footer:has(.kc-row) {border-top:1px solid var(--line);padding-top:9px}
+.kc-root .kc-nav {justify-content:space-between}
+.kc-root .kc-nav button {font-size:12px;padding:2px 6px}
+.kc-root .kc-nav .kc-mark[aria-pressed=true], .kc-root .kc-pass {color:var(--good)}
+.kc-root .kc-fail {color:var(--red)}
+.kc-note:not(:empty) {max-height:min(100px,15vh);overflow:auto;font-size:13px;white-space:pre-wrap;padding:3px 0 9px;-webkit-user-select:text;user-select:text}
+.kc-block {border-top:1px solid var(--line);margin:0}
+.kc-root .kc-block summary {display:list-item;padding:10px 0;color:var(--blue);font-size:14px}
+.kc-root .kc-block pre {
+  margin:0 0 12px;padding:12px 10px;border-radius:8px;background:var(--surface);color:var(--fg);
+  font:13px/1.6 ui-monospace,"SF Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;
+}
+.kc-block ol {margin:0 0 14px;padding-left:22px}
+.kc-block li {margin:6px 0}
+.kc-block li::marker {color:var(--sub)}
+@media (hover:hover) {
+  .kc-root .kc-item:hover,.kc-root .kc-resume:hover,.kc-root .kc-nav button:not(:disabled):hover,
+  .kc-root .kc-row .kc-demo:hover, .kc-root .kc-row .kc-verify:hover {background:var(--hover)}
+}
+@media (max-height:420px) {
+  .kc-top {min-height:40px}
+  .kc-root .kc-nav button,.kc-root .kc-top button {min-height:36px}
+  .kc-note:not(:empty) {max-height:42px}
+}

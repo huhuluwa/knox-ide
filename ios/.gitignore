@@ -1,0 +1,9 @@
+/Resources/
+/build/
+**/node_modules/
+**/.cache/
+**/.check/
+/Courses/courses.js
+/Run/runner.js
+xcuserdata/
+*.xcuserstate

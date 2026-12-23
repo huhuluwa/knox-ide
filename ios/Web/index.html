@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; child-src blob:; frame-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Knox IDE · 砺石</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="course-ui.css">
+</head>
+<body>
+<header id="topbar">
+  <button id="toggle" aria-label="侧栏" data-icon="PanelLeft"></button>
+  <strong class="wordmark"><img src="Knox.svg" alt="">Knox <span>IDE</span></strong>
+  <nav><button id="files" data-icon="Files"><span>文件</span></button><button id="learn" data-icon="BookOpen"><span>课程工坊</span></button><button id="ask" data-icon="Sparkles"><span>AI 助手</span></button></nav>
+  <div class="spacer"></div>
+  <button id="save" data-icon="Save" aria-label="保存"><span>保存</span></button>
+  <button id="run" data-icon="Play" class="accent" aria-label="运行"><span>运行</span></button>
+</header>
+<div id="main">
+<div id="shade" hidden></div>
+<aside>
+<section id="explorer">
+  <div class="row heading"><b id="workspace">Knox IDE</b><button id="refresh" data-icon="RefreshCw" aria-label="刷新列表"></button><button id="newFolder" data-icon="FolderPlus" aria-label="新建文件夹"></button><button id="new" data-icon="FilePlus2" aria-label="新建文件"></button></div>
+  <div id="crumb"></div>
+  <div id="tree"></div>
+  <div class="actions"><button id="home" data-icon="HardDrive" hidden>返回本机文稿</button><button id="folder" data-icon="FolderOpen">打开文件夹</button><button id="import" data-icon="Import">导入文件副本</button></div>
+</section>
+<section id="workshop" hidden></section>
+<section id="assistant" hidden>
+  <h2>AI 助手</h2>
+  <p>使用自己的 HTTPS 接口。只在发送时提交问题和勾选的内容，服务商可能收费。</p>
+  <label>完整接口地址<input id="url" type="url" spellcheck="false" autocapitalize="off" value="https://api.openai.com/v1/responses"></label>
+  <label>模型 ID<input id="model" placeholder="输入服务商提供的模型名" autocapitalize="off" spellcheck="false"></label>
+  <label>API 密钥<input id="key" type="password" placeholder="仅本次使用，不写入文件" autocomplete="off"></label>
+  <label>问题<textarea rows="4" id="query" placeholder="这段代码可以怎样简化？"></textarea></label>
+  <label class="row"><input type="checkbox" id="attach">附上当前文件内容</label>
+  <button id="send" class="accent" data-icon="Send">发送</button>
+  <div id="response"></div>
+</section>
+</aside>
+<main>
+  <div class="row bar"><div id="tabs"></div><button id="plus" data-icon="Plus" aria-label="新建文件"></button><button id="more" data-icon="Ellipsis" aria-label="更多操作"></button></div>
+  <div id="tools" class="row">
+    <button id="undo" data-icon="Undo2" aria-label="撤销"></button><button id="redo" data-icon="Redo2" aria-label="重做"></button>
+    <button id="find" data-icon="Search" aria-label="查找和替换"></button>
+    <button id="wrap" data-icon="WrapText" aria-label="自动换行"></button>
+    <div class="spacer"></div>
+    <span id="status">正在加载</span>
+    <button id="export" data-icon="Share" aria-label="导出副本"></button>
+  </div>
+  <div id="editor"></div>
+  <div id="empty" hidden><img src="Knox.svg" alt=""><h1>Knox IDE</h1><p>打开项目，或从一段代码开始。</p><button id="startNew" class="accent">新建文件</button><button id="startFolder">打开文件夹</button></div>
+  <div id="panel" hidden>
+    <div class="row heading"><b id="title">输出</b><button id="expand" data-icon="Maximize2" aria-label="切换高度"></button><button id="hide" data-icon="X" aria-label="关闭输出"></button></div>
+    <div id="output"></div>
+  </div>
+  <div id="keys"></div>
+  <footer class="row"><button id="console" data-icon="SquareTerminal">输出</button><span id="position"></span><div class="spacer"></div><span id="lang"></span><button id="stdin" data-icon="Keyboard" aria-label="运行输入">输入</button></footer>
+</main>
+</div>
+<dialog id="dialog"><form id="modal" method="dialog"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="runner.js"></script><script src="courses.js"></script><script src="course-ui.js"></script><script src="notices.js"></script><script src="editor.js"></script>
+</body></html>
