@@ -2,16 +2,16 @@ name: Knox iPad
 on:
   push:
     branches: ['ios/knox-ipad-1.0.3']
-    paths: ['ios/**', 'extension/learn/**', 'examples/topic/**', 'build/Knox.svg']
+    paths: ['.github/workflows/knox-ipad.yml', 'ios/**', 'extension/learn/**', 'examples/topic/**', 'build/Knox.svg']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: knox-ipad-${{ github.ref }}
+  group: knox-ipad-mac26-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
