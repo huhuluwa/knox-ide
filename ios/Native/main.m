@@ -382,10 +382,12 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
         UIApplication.sharedApplication.applicationState==UIApplicationStateActive;
 }
 - (void)gameImpact:(NSString *)kind reply:(Reply)reply {
-    if (!kind || ![@[@"probe",@"bomb",@"fruit",@"hurt",@"heal"] containsObject:kind]) {
+    if (!kind || ![@[@"probe",@"cancel",@"bomb",@"fruit",@"hurt",@"heal"] containsObject:kind]) {
         reply(nil,@"不支持的触感类型。");return;
     }
     reply(@{@"ok":@YES,@"supported":@(self.impactSupported)},nil);
+    // Closing the game or muting haptics must also discard any pending echo.
+    if ([kind isEqual:@"cancel"]) { self.impactTicket++;return; }
     if ([kind isEqual:@"probe"] || ![self canImpact]) return;
     NSTimeInterval now=NSProcessInfo.processInfo.systemUptime;
     if ([kind isEqual:@"bomb"]) {
