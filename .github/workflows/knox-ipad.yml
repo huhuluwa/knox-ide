@@ -20,8 +20,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install pinned UI dependencies, generate lessons and offline runtimes
+        run: bash ios/prepare.sh
+        env:
+          npm_config_fetch_retries: '2'
+          npm_config_fetch_retry_mintimeout: '2000'
+          npm_config_fetch_retry_maxtimeout: '8000'
+      - name: Stage a self-contained project for local signing
+        run: |
+          mkdir -p dist/Xcode/ios/Run
+          cp LICENSE dist/Xcode/
+          cp -R ios/{Info.plist,Knox.xcodeproj,Native,Resources,README.md,sign-install.sh} dist/Xcode/ios/
+          cp ios/Run/README.md dist/Xcode/ios/Run/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Knox-Xcode
+          path: dist/Xcode/
+          if-no-files-found: error
       - name: Build the device application and check the archive
-        run: bash ios/build.sh
+        run: bash ios/build.sh --prepared
       - uses: actions/upload-artifact@v4
         with:
           name: Knox-iOS-unsigned

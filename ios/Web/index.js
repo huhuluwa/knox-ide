@@ -300,8 +300,7 @@ async function run(){
         const data=await read(f)
         if(data&&(used+=data.length)<2000000)files[f]=data
       }
-      if(/^knox-html-\d+\.html$/i.test(name)&&!files['stars.svg'])
-        files['stars.svg']=new TextDecoder().decode(Uint8Array.from(atob(KnoxCourses.stars.split(',')[1]),c=>c.charCodeAt(0)))
+
     }
     const result=await KnoxRun.run(name,source,{files,stdin})
     if(d!==active)return

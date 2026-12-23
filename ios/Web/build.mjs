@@ -10,7 +10,7 @@ mkdirSync(web,{recursive:true})
 mkdirSync(assets+'/AppIcon.appiconset',{recursive:true})
 const svg=raw(root+'/build/Knox.svg')
 write(web+'/Knox.svg',svg)
-const png=new Resvg(svg.replace('viewBox="0 0 40 40"','viewBox="0 0 40 40"').replace('<rect','<rect width="40" height="40" fill="#0a161d"/><rect'),{fitTo:{mode:'width',value:1024}}).render().asPng()
+const png=new Resvg(svg.replace('<rect','<rect width="40" height="40" fill="#0a161d"/><rect'),{fitTo:{mode:'width',value:1024}}).render().asPng()
 write(assets+'/AppIcon.appiconset/Knox.png',png)
 const info={author:'xcode',version:1}
 write(assets+'/Contents.json',JSON.stringify({info}))

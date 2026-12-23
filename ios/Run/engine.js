@@ -47,10 +47,10 @@ function broker() {
   })
 }
 
-function isolate(code) {
+function isolate(code, prewarmPython = false) {
   // A Worker may stall during startup, particularly after many WebKit frames
   // are created in succession. Never retry a program once it has started.
-  const task = "self.onmessage=()=>{self.onmessage=null;\n" + code + "\n};postMessage('ready')"
+  const task = prewarmPython ? code : "self.onmessage=()=>{self.onmessage=null;\n" + code + "\n};postMessage('ready')"
   return new Promise(resolve => {
     function attempt(retry) {
       const frame = document.createElement('iframe')
@@ -75,7 +75,7 @@ function isolate(code) {
         if (retry) attempt(false)
         else resolve(failure('无法启动离线运行环境，请稍后重试。'))
       }
-      let timer = setTimeout(bootFailed, 2200)
+      let timer = setTimeout(bootFailed, prewarmPython ? 7000 : 3000)
       port1.onmessage = ({data}) => {
         if (!active) return
         if (!started && data === 'ready') {
@@ -172,6 +172,12 @@ async function pythonProgram(source, argv, stdin, files, binary) {
     mp.runPython("import sys\nsys.argv[:] = " + JSON.stringify(argv) +
       "\n_knox_input = iter(" + JSON.stringify(stdin ? stdin.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n') : []) +
       ")\ndef input(prompt=''):\n print(prompt,end='')\n try: return next(_knox_input)\n except StopIteration: raise EOFError('No input left')\n")
+    // Initialization may compile WebAssembly on a cold device. Give the
+    // program its full execution budget only after the interpreter is ready.
+    await new Promise(resolve => {
+      self.onmessage = () => { self.onmessage = null; resolve() }
+      self.postMessage('ready')
+    })
     mp.runPython(source)
     flush()
     const generated = Object.create(null)
@@ -248,7 +254,7 @@ async function run(path, source, options = {}) {
     }
     if (/\.py$/i.test(filename)) {
       return isolate('(async function(){\n' + mpCode + '\n' + workerPrelude + '\n(' + pythonProgram + ')(...' +
-        JSON.stringify([source,argv,stdin,files,mpBytes]) + ')\n})()')
+        JSON.stringify([source,argv,stdin,files,mpBytes]) + ')\n})()', true)
     }
     return failure('此文件可编辑保存。离线运行支持 JavaScript、MicroPython、HTML 和 CSS。')
   } catch(err) { return failure(err) }
