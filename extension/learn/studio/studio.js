@@ -57,6 +57,11 @@ function home(){
   <div class="between section-title"><div><div class="kicker">KNOX　 /　STUDIO</div><h1>教程总览</h1></div>
   <div class="tools"><span class="muted">${builtin.length?builtin.length+' 条内置路线　·　'+total+' 章':''}${custom.length?'　'+custom.length+' 门自定课程':''}</span>
   ${host&&builtin.length?button('pdfAll','下载合订 PDF'):''}</div></div>
+  ${host?`<section class="academy" aria-label="赤霄宗实修">
+    <div><h2>焚天诀 · 织网篇</h2>
+    <p>从第一段 HTML 到能加入商品的购物车，再发布自己的作品集。点击后用本机浏览器打开离线课。</p></div>
+    <div class="tools">${button('academy','从零建站 ↗','web','primary')}${button('academy','编程全书 ↗','book')}${button('academy','云岫试剑 ↗','game')}</div>
+  </section>`:''}
   ${focus?`<section class="feature">${art(focus,'feature',true)}<div>
     <div class="kicker">${nDone(focus)?'继续学习':focus.id==='rust'?'推荐路线':'已选课程'}　 /　${esc(focus.level)}　·　${focus.chapters.length} 章</div>
     <h2>${esc(focus.title)}</h2><p>${esc(focus.project)}</p>
@@ -390,6 +395,7 @@ async function action(act,id){
     case 'spec':return spec()
     case 'generate':return generate()
     case 'practice':return post('practice',{id:selected.id,index:chapter})
+    case 'academy':return post('academy',{id})
     case 'game':return post('game')
     case 'launchStrek':return post(act,{id:'strek'})
     case 'strekCode':return post(act,{id:'strek',index:+id})

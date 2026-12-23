@@ -1,4 +1,9 @@
 *{box-sizing:border-box}
+.academy{display:flex;gap:15px 26px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0 26px;padding:20px 23px;background:linear-gradient(110deg,#15342e,#17222d);border:1px solid #366056;border-radius:14px}
+.academy h2{font-family:Georgia,"Songti SC","SimSun",serif;letter-spacing:.06em;color:#ffedc2}
+.academy p{font-size:14px;max-width:36em;margin:7px 0 0;color:#c4dad7}
+.academy .tools{display:flex;flex-wrap:wrap;gap:8px}
+.academy .tools button{padding:8px 12px}
 :root{color-scheme:dark;--bg:#0d1218;--panel:#151d25;--glass:#202d37;--border:#2c3943;--muted:#a1b0bd;--ink:#edf4f7;--blue:#7de3d3;--button:#77e4ca;--accent:#75e3c2;--shadow:#080e1a44}
 body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.003em}
 [hidden]{display:none!important}

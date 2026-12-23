@@ -4,16 +4,16 @@ RequestExecutionLevel user
 !define NAME "Knox IDE"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Knox"
 Name "${NAME}"
-OutFile "${DEST}/Knox-1.0.3-win-x64-Setup.exe"
+OutFile "${DEST}/Knox-1.0.4-win-x64-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Knox"
 Icon "${SOURCE}/resources/app/resources/win32/code.ico"
 UninstallIcon "${SOURCE}/resources/app/resources/win32/code.ico"
-SetCompressor /SOLID lzma
-VIProductVersion "1.0.3.0"
+SetCompressor /SOLID zlib
+VIProductVersion "1.0.4.0"
 VIAddVersionKey "ProductName" "Knox IDE"
 VIAddVersionKey "FileDescription" "Knox IDE 安装程序"
-VIAddVersionKey "FileVersion" "1.0.3"
-VIAddVersionKey "ProductVersion" "1.0.3"
+VIAddVersionKey "FileVersion" "1.0.4"
+VIAddVersionKey "ProductVersion" "1.0.4"
 VIAddVersionKey "LegalCopyright" "Knox IDE contributors"
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Knox.exe"
@@ -28,7 +28,7 @@ Section
   CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\Knox.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "${NAME}"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.3"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.4"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Knox.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

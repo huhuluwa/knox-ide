@@ -108,7 +108,18 @@ def customize(app):
     chinese(app)
     for media in ('out/media', 'out/vs/workbench/browser/media'):
         shutil.copy(here/'Knox.svg',app/media/'code-icon.svg')
-    shutil.copytree(project/'extension',app/'extensions'/'knox')
+    ext=app/'extensions'/'knox'
+    shutil.copytree(project/'extension',ext)
+    # Keep the browser's self-contained hand tracking model and notices byte exact.
+    import gzip
+    compressed=b''.join((here/'academy'/f'yunxiu.html.gz.{n}').read_bytes() for n in (1,2))
+    game=gzip.decompress(compressed)
+    if hashlib.sha256(game).hexdigest() != '8c51138ce7ec164f97e21ac0076e668323b5530efdb234cb072542af228412ad':
+        raise ValueError('Incomplete Yunxiu lesson archive')
+    (ext/'academy/game.html').write_bytes(game)
+    for name in ('index.html', 'game.html', 'classic.html'):
+        page=ext/'academy'/name
+        print(name, page.stat().st_size, hashlib.sha256(page.read_bytes()).hexdigest())
 
 def mac():
     stage = cache/'mac-stage'
@@ -125,7 +136,7 @@ def mac():
         here/'OpenAI.m','-o',c/'MacOS/KnoxOpenAI')
     plist=c/'Info.plist'
     info=plistlib.loads(plist.read_bytes())
-    info.update(CFBundleDisplayName=brand,CFBundleShortVersionString="1.0.3",CFBundleVersion="1.0.3",CFBundleName='Knox',CFBundleExecutable='Knox',
+    info.update(CFBundleDisplayName=brand,CFBundleShortVersionString="1.0.4",CFBundleVersion="1.0.4",CFBundleName='Knox',CFBundleExecutable='Knox',
         CFBundleIdentifier='app.knox.desktop',CFBundleIconFile='Knox.icns',
         CFBundleDevelopmentRegion='zh_CN',CFBundleURLTypes=[dict(CFBundleTypeRole='Viewer',
         CFBundleURLName=brand,CFBundleURLSchemes=['knox'])])
@@ -159,7 +170,7 @@ def mac():
     if 'dmg' in sys.argv:
         shutil.copy2(project/'启动 YOLO.command',stage)
         (stage/'Applications').symlink_to('/Applications')
-        dmg=dist/'Knox-1.0.3-mac-arm64.dmg'
+        dmg=dist/'Knox-1.0.4-mac-arm64.dmg'
         run('hdiutil','create','-ov','-format','UDZO','-volname',brand,'-srcfolder',stage,dmg)
         run('hdiutil','verify',dmg)
     print(app)

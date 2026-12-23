@@ -55,6 +55,8 @@ jobs:
             .build/*.vsix
             .build/*.pkg
           key: knox-desktop-inputs-${{ matrix.mode }}-${{ hashFiles('build/lock.json') }}
+      - name: Check course assets and local commands
+        run: node --test test/academy.test.js
       - name: Build Knox using checked downloads
         run: python3 -u build/build.py ${{ matrix.mode }}
       - name: Read back Apple Silicon application from DMG
@@ -67,8 +69,8 @@ jobs:
           trap 'hdiutil detach "$root"' EXIT
           app="$root/Knox IDE.app"
           codesign --verify --deep --strict "$app"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/Knox"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/KnoxOpenAI"
+          lipo "$app/Contents/MacOS/Knox" -verify_arch arm64
+          lipo "$app/Contents/MacOS/KnoxOpenAI" -verify_arch arm64
           diff -qr ".build/mac-stage/Knox IDE.app/Contents/Resources/app/extensions/knox" "$app/Contents/Resources/app/extensions/knox"
           shasum -a 256 dist/*.dmg
       - name: Read back x64 application from NSIS
@@ -83,9 +85,77 @@ jobs:
           diff -qr .build/win-stage/resources/app/extensions/knox "$root/resources/app/extensions/knox"
           sha256sum dist/*.exe
       - uses: actions/upload-artifact@v4
-        if: hashFiles('extension/academy/index.html') != ''
         with:
           name: Knox-${{ matrix.label }}
           path: dist/*.${{ matrix.suffix }}
           if-no-files-found: error
           compression-level: 0
+      # Short-lived chunks allow clients with small transfer limits to reconstruct
+      # the very same file. Main artifacts contain the whole DMG or installer.
+      - name: Prepare resumable downloads
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          file=next(pathlib.Path('dist').glob('*.${{ matrix.suffix }}'))
+          with file.open('rb') as stream:
+              i=0
+              while chunk:=stream.read(44000000):
+                  pathlib.Path(f'dist/chunk-{i:02d}').write_bytes(chunk)
+                  i+=1
+          PY
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-00') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-00
+          path: dist/chunk-00
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-01') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-01
+          path: dist/chunk-01
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-02') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-02
+          path: dist/chunk-02
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-03') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-03
+          path: dist/chunk-03
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-04') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-04
+          path: dist/chunk-04
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-05') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-05
+          path: dist/chunk-05
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-06') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-06
+          path: dist/chunk-06
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/chunk-07') != ''
+        with:
+          name: Knox-${{ matrix.label }}-part-07
+          path: dist/chunk-07
+          compression-level: 0
+          retention-days: 1

@@ -52,6 +52,7 @@ function classroom(context,local,open,services){
       if(m.act==='back')return open()
       if(m.act==='stop')return pending?.abort(Error('已停止。'))
       if(pending)return
+      if(m.act==='academy')return require('./academy')(v,context,'web')
       if(m.act==='courses')return courses(m.course)
       if(m.act==='bay')return bay.open()
       if(m.act==='home'){

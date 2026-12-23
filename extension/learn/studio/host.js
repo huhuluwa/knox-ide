@@ -96,6 +96,7 @@ module.exports=function studio(context,local,services,back,practice,bay,confirmR
           const index=Number.isInteger(m.data.index)&&c.chapters[m.data.index]?m.data.index:0
           return state.update('read.'+c.id,{index,done})
         }
+        case 'academy':return require('../academy')(v,context,m.id)
         case 'game':return bay.open()
         case 'launchStrek':
           if(c?.id!=='strek')return
