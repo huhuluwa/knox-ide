@@ -1,0 +1,77 @@
+name: Knox Desktop
+on:
+  push:
+    branches: ['ios/knox-ipad-1.0.3']
+    paths:
+      - '.github/workflows/knox-desktop.yml'
+      - 'build/build.py'
+      - 'build/lock.json'
+      - 'build/setup.nsi'
+      - 'build/resources.mjs'
+      - 'extension/**'
+permissions:
+  contents: read
+concurrency:
+  group: knox-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 -m pip install Pillow==11.3.0
+      - name: Restore locked upstream archives
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/*.zip
+            .build/*.tgz
+            .build/*.tar.gz
+            .build/*.vsix
+            .build/*.pkg
+          key: knox-desktop-inputs-${{ runner.arch }}-${{ hashFiles('build/lock.json') }}
+      - name: Check all locked downloads and native tools
+        run: |
+          set -euo pipefail
+          uname -m
+          test "$(uname -m)" = arm64
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'build')
+          import build
+          for dep in build.lock:
+              if 'linux' not in dep:
+                  print('Checking', dep, flush=True)
+                  build.fetch(dep)
+          build.verify_strek()
+          PY
+          mkdir -p .build/armnsis
+          tar xf .build/makensis.tgz -C .build/armnsis --strip-components 2
+          NSISDIR="$PWD/.build/armnsis/share/nsis" .build/armnsis/bin/makensis -VERSION
+      - name: Package and check installers
+        if: hashFiles('extension/academy/index.html') != ''
+        run: |
+          set -euo pipefail
+          python3 build/build.py dmg win
+          shasum -a 256 dist/*.dmg dist/*.exe
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/*.dmg') != ''
+        with:
+          name: Knox-mac-arm64
+          path: dist/*.dmg
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/*.exe') != ''
+        with:
+          name: Knox-win-x64
+          path: dist/*.exe
+          compression-level: 0
