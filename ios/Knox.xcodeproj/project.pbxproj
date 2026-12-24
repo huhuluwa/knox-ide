@@ -16,6 +16,10 @@
 		BC0000000000000000000015 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* AVFoundation.framework */; };
 		BC0000000000000000000016 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* CoreMedia.framework */; };
 		BC0000000000000000000017 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* Vision.framework */; };
+		BC0000000000000000000041 /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000041 /* CoreImage.framework */; };
+		BC0000000000000000000042 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000042 /* CoreVideo.framework */; };
+		BC0000000000000000000043 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000043 /* ImageIO.framework */; };
+		BC0000000000000000000044 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000044 /* CoreGraphics.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +35,10 @@
 		F10000000000000000000015 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		F10000000000000000000016 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
 		F10000000000000000000017 /* Vision.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Vision.framework; path = System/Library/Frameworks/Vision.framework; sourceTree = SDKROOT; };
+		F10000000000000000000041 /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
+		F10000000000000000000042 /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
+		F10000000000000000000043 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+		F10000000000000000000044 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +53,10 @@
 				BC0000000000000000000015 /* AVFoundation.framework in Frameworks */,
 				BC0000000000000000000016 /* CoreMedia.framework in Frameworks */,
 				BC0000000000000000000017 /* Vision.framework in Frameworks */,
+				BC0000000000000000000041 /* CoreImage.framework in Frameworks */,
+				BC0000000000000000000042 /* CoreVideo.framework in Frameworks */,
+				BC0000000000000000000043 /* ImageIO.framework in Frameworks */,
+				BC0000000000000000000044 /* CoreGraphics.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -87,6 +99,10 @@
 				F10000000000000000000015 /* AVFoundation.framework */,
 				F10000000000000000000016 /* CoreMedia.framework */,
 				F10000000000000000000017 /* Vision.framework */,
+				F10000000000000000000041 /* CoreImage.framework */,
+				F10000000000000000000042 /* CoreVideo.framework */,
+				F10000000000000000000043 /* ImageIO.framework */,
+				F10000000000000000000044 /* CoreGraphics.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

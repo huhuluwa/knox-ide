@@ -3,6 +3,8 @@
 #import <AVFoundation/AVFoundation.h>
 #import <CoreMedia/CoreMedia.h>
 @import CoreHaptics;
+@import CoreImage;
+@import ImageIO;
 #import <Vision/Vision.h>
 #import <dispatch/dispatch.h>
 #import <UIKit/UIKit.h>
@@ -115,7 +117,8 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
 }
 
 // Local, opt-in hand input. Only the bundled main frame may use the bridge.
-// No camera image leaves captureOutput: and no microphone is configured.
+// Send a mirrored preview to the bundled page along with each pose, including
+// empty poses. No microphone or disk recording is part of camera capture.
 @interface KnoxHandCamera : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate> {
     __weak WKWebView *_web;
     dispatch_queue_t _queue;
@@ -128,6 +131,8 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     AVCaptureSession *_session;
     AVCaptureVideoDataOutput *_output;
     VNDetectHumanHandPoseRequest *_pose;
+    CIContext *_preview;
+    CGColorSpaceRef _previewRGB;
     NSUInteger _stream, _failed;
     double _last;
 }
@@ -170,7 +175,8 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     [_output setSampleBufferDelegate:nil queue:NULL];
     // stopRunning also cancels the system's automatic restart after an interruption.
     [_session stopRunning];
-    _session=nil; _output=nil; _pose=nil;
+    _session=nil; _output=nil; _pose=nil; _preview=nil;
+    if (_previewRGB) { CGColorSpaceRelease(_previewRGB); _previewRGB=NULL; }
 }
 - (void)report:(NSDictionary *)event finished:(void (^)(id,NSError *))done {
     WKWebView *web=_web;
@@ -246,6 +252,9 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     _stream=ticket; _session=session; _output=output; _last=-1; _failed=0;
     if (![self orient:orientation]) { [self fail:@"相机不支持屏幕方向调整。" ticket:ticket];return; }
     _pose=[VNDetectHumanHandPoseRequest new]; _pose.maximumHandCount=1;
+    _preview=[CIContext contextWithOptions:@{kCIContextCacheIntermediates:@NO}];
+    _previewRGB=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    if (!_preview || !_previewRGB) { [self fail:@"无法建立相机预览，请重试。" ticket:ticket];return; }
     [output setSampleBufferDelegate:self queue:_queue];
     for (NSString *name in @[AVCaptureSessionWasInterruptedNotification,AVCaptureSessionRuntimeErrorNotification,AVCaptureSessionDidStopRunningNotification])
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(interrupted:) name:name object:session];
@@ -326,6 +335,26 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     if (count<8 || points[0]==NSNull.null || points[8]==NSNull.null) return @[];
     return points;
 }
+// AVCapture has already rotated this buffer upright. Match points:mirrored:
+// exactly and keep the whole frame so calibration and the overlay agree.
+- (NSString *)previewJPEG:(CMSampleBufferRef)buffer mirrored:(BOOL)mirrored {
+    CVImageBufferRef pixels=CMSampleBufferGetImageBuffer(buffer);
+    if (!pixels || !_previewRGB) return nil;
+    CIImage *image=[CIImage imageWithCVPixelBuffer:pixels];
+    CGRect bounds=image.extent;
+    CGFloat w=CGRectGetWidth(bounds), h=CGRectGetHeight(bounds);
+    if (w<=0 || h<=0) return nil;
+    CGFloat scale=MIN(1.0,480.0/MAX(w,h));
+    CGFloat width=MAX(1,round(w*scale)), height=MAX(1,round(h*scale));
+    CGFloat sx=(mirrored?1:-1)*width/w, sy=height/h;
+    CGAffineTransform transform=CGAffineTransformMake(sx,0,0,sy,
+        (mirrored?0:width)-sx*CGRectGetMinX(bounds),-sy*CGRectGetMinY(bounds));
+    image=[[image imageByApplyingTransform:transform] imageByCroppingToRect:CGRectMake(0,0,width,height)];
+    NSDictionary *options=@{(__bridge NSString *)kCGImageDestinationLossyCompressionQuality:@0.68};
+    NSData *data=[_preview JPEGRepresentationOfImage:image colorSpace:_previewRGB options:options];
+    if (!data.length) return nil;
+    return [@"data:image/jpeg;base64," stringByAppendingString:[data base64EncodedStringWithOptions:0]];
+}
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)buffer fromConnection:(AVCaptureConnection *)connection {
     @autoreleasepool {
         NSUInteger ticket=_stream;
@@ -343,7 +372,16 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
             dispatch_semaphore_signal(_delivery);
             return;
         }
-        NSArray *points=ok?[self points:_pose.results.firstObject mirrored:connection.isVideoMirrored]:@[];
+        BOOL mirrored=connection.isVideoMirrored;
+        NSArray *points=ok?[self points:_pose.results.firstObject mirrored:mirrored]:@[];
+        // Backpressure covers Vision, JPEG and JS. Never queue old preview
+        // images during calibration, or reuse a previous frame if a hand exits.
+        NSString *jpeg=[self previewJPEG:buffer mirrored:mirrored];
+        if (!jpeg) {
+            [self fail:@"相机预览生成失败，请重新开启相机。" ticket:ticket];
+            dispatch_semaphore_signal(_delivery);
+            return;
+        }
         CMFormatDescriptionRef format=CMSampleBufferGetFormatDescription(buffer);
         double aspect=1.0;
         if (format) {
@@ -353,7 +391,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
         dispatch_semaphore_t gate=_delivery;
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self.ticket!=ticket || !self->_active) {dispatch_semaphore_signal(gate);return;}
-            [self report:@{@"points":points,@"t":@(now),@"aspect":@(aspect)} finished:^(id value,NSError *jsError){
+            [self report:@{@"points":points,@"t":@(now),@"aspect":@(aspect),@"jpeg":jpeg} finished:^(id value,NSError *jsError){
                 dispatch_semaphore_signal(gate);
             }];
         });
@@ -361,8 +399,110 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
 }
 @end
 
+// The original Files bridge only handles small UTF-8 documents. Keep movies
+// separate and bound both message size and total bytes. The UI calls this
+// function after recording stops and the user chooses Save.
+static NSString *const movieScript=
+@"(() => {"
+@" const send = x => window.webkit.messageHandlers.knox.postMessage(x);"
+@" const encode = b => new Promise((ok,fail) => {"
+@"   const reader = new FileReader();"
+@"   reader.onload = () => ok(reader.result.split(',')[1]);"
+@"   reader.onerror = reader.onabort = () => fail(new Error('读取实录失败'));"
+@"   reader.readAsDataURL(b);"
+@" });"
+@" window.KnoxExportVideo = async (blob,name) => {"
+@"   if (!(blob instanceof Blob) || !blob.size) throw new Error('还没有可以导出的实录');"
+@"   const type = blob.type.split(';')[0].trim().toLowerCase();"
+@"   const suffix = type === 'video/webm' ? 'webm' : type === 'video/mp4' ? 'mp4' : '';"
+@"   if (!suffix) throw new Error('仅支持 MP4 或 WebM 实录');"
+@"   const base = String(name || '云岫试剑-实录').replace(/[.](mp4|webm)$/i,'');"
+@"   const token = await send({op:'movieStart',name:base+'.'+suffix,size:blob.size});"
+@"   try {"
+@"     const n = 384*1024;"
+@"     for (let offset=0;offset<blob.size;offset+=n) {"
+@"       const data = await encode(blob.slice(offset,offset+n));"
+@"       await send({op:'movieChunk',token,offset,data});"
+@"     }"
+@"     return await send({op:'movieSave',token});"
+@"   } catch (error) {"
+@"     await send({op:'movieCancel',token}).catch(() => {});"
+@"     throw error;"
+@"   }"
+@" };"
+@"})();";
+
+// File operations are serialized on KnoxController.files. A movie has a
+// single-use token and a temporary directory which is removed on cancellation
+// or after the system Files picker has copied the completed movie.
+@interface KnoxMovie : NSObject
+@property (nonatomic,copy) NSString *token;
+@property (nonatomic,strong) NSURL *dir, *url;
+@property (nonatomic,strong) NSFileHandle *file;
+@property (nonatomic) NSUInteger expected, written;
+- (BOOL)accept:(NSDictionary *)body error:(NSError **)error;
+- (void)discard;
+@end
+
+@implementation KnoxMovie
+- (void)discard {
+    [self.file closeAndReturnError:NULL];
+    self.file=nil;
+    if (self.dir) [fm() removeItemAtURL:self.dir error:NULL];
+}
+- (BOOL)accept:(NSDictionary *)body error:(NSError **)error {
+    NSString *op=str(body[@"op"]);
+    if ([op isEqual:@"movieStart"]) {
+        NSString *name=str(body[@"name"]);
+        NSNumber *size=body[@"size"];
+        if (!component(name) || name.length>100 || ![@[@"mp4",@"webm"] containsObject:name.pathExtension] ||
+            ![size isKindOfClass:NSNumber.class] || size.longLongValue<12 || size.longLongValue>256*1024*1024) {
+            *error=failure(@"请导出不超过 256 MB 的 MP4 或 WebM 录像。"); return NO;
+        }
+        self.expected=size.unsignedIntegerValue;
+        self.dir=[fm().temporaryDirectory URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+        self.url=[self.dir URLByAppendingPathComponent:name];
+        if (![fm() createDirectoryAtURL:self.dir withIntermediateDirectories:NO attributes:nil error:error] ||
+            ![NSData.data writeToURL:self.url options:NSDataWritingWithoutOverwriting|NSDataWritingFileProtectionComplete error:error]) return NO;
+        self.file=[NSFileHandle fileHandleForWritingToURL:self.url error:error];
+        return self.file!=nil;
+    }
+    if (!self.file) { *error=failure(@"实录导出已结束。");return NO; }
+    if ([op isEqual:@"movieChunk"]) {
+        NSString *base64=str(body[@"data"]);
+        NSNumber *offset=body[@"offset"];
+        if (![offset isKindOfClass:NSNumber.class] || offset.unsignedIntegerValue!=self.written ||
+            !base64.length || base64.length>512*1024) {
+            *error=failure(@"实录分段顺序或长度不符。");return NO;
+        }
+        NSData *chunk=[[NSData alloc] initWithBase64EncodedString:base64 options:0];
+        if (!chunk.length || chunk.length>self.expected-self.written) {
+            *error=failure(@"实录分段数据不完整。");return NO;
+        }
+        if (!self.written) {
+            const unsigned char *bytes=chunk.bytes;
+            BOOL mp4=[self.url.pathExtension isEqual:@"mp4"];
+            const unsigned char ebml[]={0x1a,0x45,0xdf,0xa3};
+            if (chunk.length<12 || (mp4?memcmp(bytes+4,"ftyp",4):memcmp(bytes,ebml,4))) {
+                *error=failure(@"实录格式与文件后缀不匹配。");return NO;
+            }
+        }
+        if (![self.file writeData:chunk error:error]) return NO;
+        self.written+=chunk.length;
+        return YES;
+    }
+    if (![op isEqual:@"movieSave"] || self.written!=self.expected) {
+        *error=failure(@"实录尚未完整写入。");return NO;
+    }
+    if (![self.file closeAndReturnError:error]) return NO;
+    self.file=nil;
+    return YES;
+}
+@end
+
 @interface KnoxController : UIViewController <WKScriptMessageHandlerWithReply,WKNavigationDelegate,UIDocumentPickerDelegate,NSURLSessionTaskDelegate>
 @property (nonatomic,strong) WKWebView *web;
+@property (nonatomic,strong) KnoxMovie *movie;
 @property (nonatomic,strong) KnoxHandCamera *hands;
 @property (nonatomic) BOOL impactSupported;
 @property (nonatomic) NSTimeInterval nextImpact, nextBlast;
@@ -376,6 +516,46 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
 @end
 
 @implementation KnoxController
+- (void)cancelMovie {
+    KnoxMovie *movie=self.movie;
+    self.movie=nil;
+    if (movie) dispatch_async(self.files, ^{ [movie discard]; });
+}
+- (void)exportMovie:(NSDictionary *)body reply:(Reply)reply {
+    NSString *op=str(body[@"op"]);
+    BOOL starting=[op isEqual:@"movieStart"];
+    if (starting) {
+        if (self.movie || self.pending || self.presentedViewController) {reply(nil,@"请先完成当前的文件操作。");return;}
+        self.movie=[KnoxMovie new];
+        self.movie.token=NSUUID.UUID.UUIDString;
+    } else if (![self.movie.token isEqual:str(body[@"token"])]) {
+        reply(nil,@"本次实录导出已结束。");return;
+    }
+    if ([op isEqual:@"movieCancel"]) { [self cancelMovie];reply(@YES,nil);return; }
+    KnoxMovie *movie=self.movie;
+    dispatch_async(self.files,^{
+        NSError *error=nil;
+        BOOL ok=[movie accept:body error:&error];
+        dispatch_async(dispatch_get_main_queue(),^{
+            if (movie!=self.movie) { reply(nil,@"实录导出已取消。");return; }
+            if (!ok) {
+                [self cancelMovie];
+                reply(nil,error.localizedDescription?:@"无法写入实录，请检查剩余空间。");return;
+            }
+            if (![op isEqual:@"movieSave"]) { reply(starting?movie.token:@YES,nil);return; }
+            if (!self.view.window || self.view.window.windowScene.activationState!=UISceneActivationStateForegroundActive ||
+                self.pending || self.presentedViewController) {
+                [self cancelMovie];reply(nil,@"请在前台重新选择保存实录。");return;
+            }
+            // Transfer ownership of the completed file to the picker delegate.
+            self.movie=nil;
+            self.operation=@"export"; self.pending=reply; self.exportDir=movie.dir;
+            UIDocumentPickerViewController *picker=[[UIDocumentPickerViewController alloc] initForExportingURLs:@[movie.url] asCopy:YES];
+            picker.delegate=self;
+            [self presentViewController:picker animated:YES completion:nil];
+        });
+    });
+}
 - (BOOL)canImpact {
     UIWindowScene *scene=self.web.window.windowScene;
     return self.impactSupported && scene && scene.activationState==UISceneActivationStateForegroundActive &&
@@ -417,7 +597,10 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.home=[fm() URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
     self.root=self.home;
     WKWebViewConfiguration *config=[WKWebViewConfiguration new];
+    config.allowsInlineMediaPlayback=YES;
+    config.mediaTypesRequiringUserActionForPlayback=WKAudiovisualMediaTypeAudio;
     [config.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"knox"];
+    [config.userContentController addUserScript:[[WKUserScript alloc] initWithSource:movieScript injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     self.web=[[WKWebView alloc] initWithFrame:CGRectZero configuration:config];
     self.impactSupported=[CHHapticEngine capabilitiesForHardware].supportsHaptics;
     if (self.impactSupported) {
@@ -449,6 +632,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     [self.hands layout];
 }
 - (void)webView:(WKWebView *)web didStartProvisionalNavigation:(WKNavigation *)navigation {
+    [self cancelMovie];
     self.impactTicket++;
     [self.hands stop:nil];
 }
@@ -461,6 +645,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     answer(allow?WKNavigationActionPolicyAllow:WKNavigationActionPolicyCancel);
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)web {
+    [self cancelMovie];
     [self.hands stop:nil];
     [self resetRoot];
     [web loadFileURL:self.entry allowingReadAccessToURL:self.entry.URLByDeletingLastPathComponent];
@@ -470,6 +655,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     self.scoped=NO;self.root=self.home;
 }
 - (void)shutdown {
+    [self cancelMovie];
     self.impactTicket++;
     [self.hands stop:nil];
     [self.web.configuration.userContentController removeScriptMessageHandlerForName:@"knox" contentWorld:WKContentWorld.pageWorld];
@@ -512,7 +698,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
     });
 }
 - (void)picker:(NSDictionary *)body reply:(Reply)reply {
-    if (self.pending) {reply(nil,@"请先完成文件选择。");return;}
+    if (self.pending || self.movie) {reply(nil,@"请先完成当前的文件操作。");return;}
     NSString *op=body[@"op"];
     self.operation=op; self.pending=reply;
     UIDocumentPickerViewController *picker;
@@ -582,6 +768,7 @@ static id io(NSURL *root, NSDictionary *body, NSError **error) {
         ![message.body isKindOfClass:NSDictionary.class]) { reply(nil,@"请求来源无效。");return; }
     NSDictionary *body=message.body;
     NSString *op=str(body[@"op"]);
+    if ([@[@"movieStart",@"movieChunk",@"movieSave",@"movieCancel"] containsObject:op]) { [self exportMovie:body reply:reply];return; }
     if ([@[@"folder",@"import",@"export"] containsObject:op]) { [self picker:body reply:reply];return; }
     if ([op isEqual:@"handStatus"]) { reply([self.hands status],nil);return; }
     if ([op isEqual:@"handStart"]) { [self.hands start:reply];return; }

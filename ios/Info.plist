@@ -27,7 +27,7 @@
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>仅在你开启手势模式后使用前置相机，在设备上识别手部动作来控制游戏。不会录制或上传画面。</string>
+	<string>开启手势模式后，前置相机用于在设备上预览、校准、识别和练习手势。仅在你选择实录时录下画面。你可以将录像导出到“文件”。不采集声音，不自动上传。</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIApplicationSceneManifest</key>
